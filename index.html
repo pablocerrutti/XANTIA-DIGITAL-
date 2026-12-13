@@ -116,6 +116,8 @@ html,body{min-width:0;min-height:0}
 @keyframes metricReveal{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#dashboard.boot-sequence>* ,#dashboard.boot-sequence .metric-block{animation:none!important}}
 
+
+.intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}.intro-overlay{position:absolute;z-index:2;bottom:3%;width:100%;text-align:center;background:linear-gradient(transparent,#000b);padding:18px}.intro-overlay .intro-sub{color:#d7eaff}#skipIntro{margin-top:8px}.hamburger{font-size:22px;padding:4px 12px;background:#17263a;border-color:#405c80}.center-panel{display:flex;flex-direction:column;gap:8px}.speed-gauge{width:min(100%,35vh);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(from 225deg,#ef782c,#f4c35e 25%,#318ff0 65%,#e42f42 82%,#17243b 82%);box-shadow:0 0 28px #3989ef44;padding:10px;position:relative}.speed-gauge:before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle,#263957,#080e19 75%)}.speed-gauge>*{z-index:1}.speed{font-size:clamp(56px,8vw,110px)}.odo-under{width:100%;padding:6px;border-top:1px solid #ffffff30}.odo-under .metric{font-size:clamp(22px,3vw,36px)}.trip-line{font-size:11px;color:#9cb3d0}.map-frame{width:100%;flex:1;min-height:80px;border-radius:12px;overflow:hidden;border:1px solid #3b4f70}.map-frame iframe{width:100%;height:100%;border:0}.tools-screen{display:none;position:absolute;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at top,#1a2d48,#080d16 75%);padding:18px}.tools-screen.open{display:block}.tools-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #ffffff25}.tools-content{width:min(900px,100%);margin:20px auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}.tools-card{background:#121e30;border:1px solid #344d70;border-radius:16px;padding:18px}.tools-card h2{margin-top:0}.tools-card p,.tools-card label{color:#9eb2cd;font-size:13px}.tools-card input{width:100%;padding:12px;background:#080e18;color:white;border:1px solid #3c5578;border-radius:9px;margin:8px 0}.tools-card a{display:block;padding:12px;margin:7px 0;background:#0a1422;border:1px solid #314866;border-radius:9px;color:#eaf4ff;text-decoration:none}.tools-card button{margin-top:8px}@media(max-height:440px) and (orientation:landscape){.speed-gauge{width:27vh}.speed{font-size:8vh}.map-frame{min-height:60px}}@media(max-width:600px){.tools-content{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -123,20 +125,19 @@ html,body{min-width:0;min-height:0}
 <section id="intro" class="screen active">
  <div class="intro-grid"></div><div class="intro-content">
   <div class="brand">CITROËN · DIGITAL COCKPIT</div><div class="intro-title">XANTIA DIGITAL</div><div class="intro-sub">TU VIAJE · TU TABLERO</div>
-  <div class="car-wrap"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a1/Citroen_Xantia_1.8i_SX_1996_%2850102380616%29.jpg" alt="Citroën Xantia 1.8i SX 1996 gris plata"></div>
-  <div class="intro-sub">1.8i 16V · EDICIÓN PERSONAL</div><button id="start">ENCENDER TABLERO</button>
+  <video id="introVideo" class="intro-video" autoplay muted playsinline preload="auto"><source src="./assets/xantia-intro.mp4" type="video/mp4"></video><div class="intro-overlay"><div class="intro-sub">XANTIA DIGITAL · 1.8i 16V</div><button id="skipIntro">CONTINUAR</button></div>
  </div>
 </section>
 <section id="dashboard" class="screen">
- <header class="topbar"><div class="top-brand">CITROËN <span>XANTIA</span></div><div class="status"><span id="clock">--:--</span><span id="gpsBadge">GPS DESCONECTADO</span><span id="battery">BATERÍA --</span></div></header>
+ <header class="topbar"><div class="top-brand">CITROËN <span>XANTIA</span></div><div class="status"><span id="clock">--:--</span><span id="gpsBadge">GPS BUSCANDO</span><span id="battery">BATERÍA --</span><button id="menuButton" class="hamburger" aria-label="Menú">☰</button></div></header>
  <div class="main-grid">
   <aside class="panel">
-   <div class="metric-block"><div class="eyebrow">Odómetro total</div><div class="metric" id="odo">000000 <span class="unit">km</span></div></div>
-   <div class="metric-block"><div class="eyebrow">Viaje actual</div><div class="metric" id="trip">0.0 <span class="unit">km</span></div></div>
+   <div class="metric-block"><div class="eyebrow">VELOCIDAD MEDIA</div><div class="metric" id="avg">0 <span class="unit">km/h</span></div></div>
+   <div class="metric-block"><div class="eyebrow">TIEMPO DE VIAJE</div><div class="metric" id="elapsed">00:00</div></div>
    <div class="metric-block"><div class="eyebrow">Velocidad media</div><div class="metric" id="avg">0 <span class="unit">km/h</span></div></div>
   </aside>
   <main class="panel center-panel">
-   <div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed" id="speed">0</div><div class="speed-unit">KM / H</div><div class="gps-state" id="gpsState">ESPERANDO INICIO GPS</div>
+   <div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge"><div class="speed" id="speed">0</div><div class="speed-unit">KM / H</div></div><div class="odo-under"><div class="eyebrow">ODÓMETRO TOTAL</div><div class="metric" id="odo">000000 <span class="unit">km</span></div><div class="trip-line">VIAJE <strong id="trip">0.0 km</strong></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div><div class="map-frame"><iframe id="wazeMap" title="Mapa en vivo Waze" src="https://embed.waze.com/es/iframe?zoom=13&lat=-34.9011&lon=-56.1645&pin=1"></iframe></div>
   </main>
   <aside class="panel">
    <div class="metric-block"><div class="eyebrow">Precisión GPS</div><div class="metric" id="accuracy">-- <span class="unit">m</span></div></div>
@@ -149,7 +150,7 @@ html,body{min-width:0;min-height:0}
   <a class="action" href="https://maps.google.com" target="_blank" rel="noopener"><span class="ico">⌖</span> MAPS</a>
   <a class="action" href="https://music.youtube.com" target="_blank" rel="noopener"><span class="ico">♫</span> YOUTUBE MUSIC</a>
   <button class="action" id="gpsButton"><span class="ico">◎</span> INICIAR GPS</button>
-  <button class="action" id="settingsButton" aria-label="Configuración">⚙</button>
+  
  </nav>
 </section>
 </div>
@@ -159,6 +160,7 @@ html,body{min-width:0;min-height:0}
  <p id="settingsNote">Los datos quedan guardados localmente en este dispositivo.</p>
  <div class="settings-actions"><button id="cancelSettings">CANCELAR</button><button id="saveSettings">GUARDAR</button></div></div>
 </div>
+<section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>MENÚ · CONFIGURACIÓN</b></header><div class="tools-content"><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="initialKm">Kilometraje inicial (km)</label><input id="initialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveSettings">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://www.waze.com/ul" target="_blank">Waze · Navegación</a><a href="https://maps.google.com" target="_blank">Google Maps</a><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" target="_blank">YouTube Music</a></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -185,24 +187,15 @@ function speakWelcome(){
  if(selectedVoice)msg.voice=selectedVoice;
  window.speechSynthesis.speak(msg);
 }
-$('start').addEventListener('click',async()=>{
- $('intro').classList.remove('active');
- $('dashboard').classList.add('active','boot-sequence');
- speakWelcome();
- window.setTimeout(()=>$('dashboard').classList.remove('boot-sequence'),1900);
- try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}
- if(data.baseKm===null){$('settings').classList.add('open');$('initialKm').value=''}
-});
-$('settingsButton').onclick=()=>{$('initialKm').value=data.baseKm??'';$('settings').classList.add('open')};
-$('cancelSettings').onclick=()=>$('settings').classList.remove('open');
-$('saveSettings').onclick=()=>{const v=Number($('initialKm').value);if(!Number.isFinite(v)||v<0){toast('Ingresá un kilometraje válido');return}data.baseKm=v;save();renderOdo();$('settings').classList.remove('open');toast('Kilometraje inicial guardado')};
+let introFinished=false;async function finishIntro(){if(introFinished)return;introFinished=true;$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}setTimeout(()=>{$('dashboard').classList.remove('boot-sequence');speakWelcome()},900);if(data.baseKm===null){$('initialKm').value='';$('toolsScreen').classList.add('open');toast('Configurá el kilometraje inicial')}}$('introVideo').addEventListener('ended',finishIntro);$('introVideo').addEventListener('error',finishIntro);$('skipIntro').onclick=finishIntro;setTimeout(()=>{if($('intro').classList.contains('active'))finishIntro()},10000);$('menuButton').onclick=()=>$('toolsScreen').classList.add('open');$('backDashboard').onclick=()=>$('toolsScreen').classList.remove('open');
+$('saveSettings').onclick=()=>{const v=Number($('initialKm').value);if(!Number.isFinite(v)||v<0){toast('Ingresá un kilometraje válido');return}data.baseKm=v;save();renderOdo();$('toolsScreen').classList.remove('open');toast('Kilometraje inicial guardado')};
 function haversine(a,b){const R=6371000,p=Math.PI/180,dp=(b.lat-a.lat)*p,dl=(b.lon-a.lon)*p;const x=Math.sin(dp/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function startGps(){
  if(!('geolocation'in navigator)){toast('Este navegador no ofrece geolocalización');return}
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;$('gpsButton').innerHTML='<span class="ico">◎</span> INICIAR GPS';$('gpsBadge').textContent='GPS PAUSADO';$('gpsState').textContent='GPS EN PAUSA';$('stateText').textContent='En pausa';return}
  watchId=navigator.geolocation.watchPosition(pos=>{
   const c=pos.coords,now={lat:c.latitude,lon:c.longitude,time:pos.timestamp};
-  $('accuracy').innerHTML=fmt(c.accuracy,0)+' <span class="unit">m</span>';
+  $('accuracy').innerHTML=fmt(c.accuracy,0)+' <span class="unit">m</span>';const map=$('wazeMap');if(map&&(!map.dataset.updated||Date.now()-Number(map.dataset.updated)>60000)){map.dataset.updated=String(Date.now());map.src='https://embed.waze.com/es/iframe?zoom=15&lat='+c.latitude+'&lon='+c.longitude+'&pin=1'}
   if(c.accuracy>35){$('gpsState').textContent='SEÑAL DÉBIL · ESPERANDO MEJOR PRECISIÓN';return}
   $('gpsBadge').textContent='GPS ACTIVO';$('gpsState').textContent='SEÑAL GPS ESTABLE';$('stateText').textContent='Conectado';
   let kmh=Number.isFinite(c.speed)&&c.speed>=0?c.speed*3.6:0;
@@ -219,7 +212,8 @@ function startGps(){
  },err=>{toast(err.code===1?'Permiso GPS denegado':'No se pudo obtener señal GPS');$('gpsState').textContent='ERROR DE GPS'}, {enableHighAccuracy:true,maximumAge:1000,timeout:15000});
  $('gpsButton').innerHTML='<span class="ico">Ⅱ</span> PAUSAR GPS';$('gpsBadge').textContent='BUSCANDO GPS';$('gpsState').textContent='BUSCANDO SEÑAL GPS';
 }
-$('gpsButton').onclick=startGps;
+$('gpsButton').onclick=startGps;$('gpsSettingsButton').onclick=startGps;$('initialKm').value=data.baseKm??'';
+if(navigator.geolocation)setTimeout(()=>{if(watchId===null)startGps()},300);
 if(navigator.getBattery){navigator.getBattery().then(b=>{const update=()=>$('battery').textContent='BATERÍA '+Math.round(b.level*100)+'%';update();b.addEventListener('levelchange',update)})}
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
