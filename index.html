@@ -177,8 +177,12 @@ function speakWelcome(){
  const msg=new SpeechSynthesisUtterance('Hola Pablo. Todos los sistemas del vehículo revisados y listos para desplazarnos. Por favor, todos los ocupantes, colóquense el cinturón de seguridad.');
  msg.lang='es-UY';msg.rate=.91;msg.pitch=.82;msg.volume=1;
  const voices=window.speechSynthesis.getVoices();
- const spanish=voices.find(v=>/^es(-|_)/i.test(v.lang)&&/uy|ar|es|mx/i.test(v.lang))||voices.find(v=>/^es(-|_)/i.test(v.lang));
- if(spanish)msg.voice=spanish;
+ const spanishVoices=voices.filter(v=>/^es(-|_)/i.test(v.lang));
+ const maleHints=/male|mascul|raul|jorge|david|pablo|enrique|diego|carlos|miguel|antonio|claude/i;
+ const spanishMale=spanishVoices.find(v=>maleHints.test(v.name));
+ const spanishPreferred=spanishVoices.find(v=>/uy|ar|es|mx/i.test(v.lang));
+ const selectedVoice=spanishMale||spanishPreferred||spanishVoices[0];
+ if(selectedVoice)msg.voice=selectedVoice;
  window.speechSynthesis.speak(msg);
 }
 $('start').addEventListener('click',async()=>{
