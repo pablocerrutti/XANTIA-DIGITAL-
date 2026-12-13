@@ -121,7 +121,7 @@ html,body{min-width:0;min-height:0}
 
 /* XANTIA DIGITAL · interfaz cockpit renovada */
 #intro{isolation:isolate;background:#05080d}
-#intro .intro-video{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:contain;background:#030507;opacity:1}
+#intro .intro-video{position:fixed;z-index:0;inset:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;background:#030507;opacity:1}
 #intro .intro-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#03070be8 0%,#03070b65 38%,#03070b22 65%,#03070bc9 100%),linear-gradient(0deg,#03070bdc,transparent 45%,#03070b88)}
 #intro .intro-grid{z-index:1;opacity:.28;pointer-events:none}
 #intro .intro-content{z-index:3;width:min(94%,1200px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12px clamp(20px,5vh,56px);text-shadow:0 2px 18px #000}
@@ -345,12 +345,18 @@ body{background:#080d12;color:#f4f7f9}
 }
 @media(orientation:portrait){.main-grid{grid-template-columns:1fr}.center-panel{grid-template-columns:1fr}.center-panel .map-frame{display:none}}
 
+
+/* Inicio: animación a pantalla completa como fondo hasta que termina la bienvenida */
+#intro{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;min-height:0;z-index:20}
+#intro .intro-video{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center}
+#intro .intro-shade{position:fixed;inset:0}
+#intro .intro-content{position:relative;z-index:3}
 </style>
 </head>
 <body>
 <div id="app">
 <section id="intro" class="screen active">
- <video id="introVideo" class="intro-video" autoplay muted playsinline preload="auto">
+ <video id="introVideo" class="intro-video" autoplay muted loop playsinline preload="auto">
   <source src="./Animación.mp4.MP4" type="video/mp4">
  </video>
  <audio id="welcomeAudio" autoplay preload="auto" playsinline src="./voice/Jarvis-2026-12-13-19-02-%C2%ABHola-Pablo.-Todos-los-sistemas-del-vehi%CC%81culo-rev.mp3"><source src="./voice/Jarvis-2026-12-13-19-02-%C2%ABHola-Pablo.-Todos-los-sistemas-del-vehi%CC%81culo-rev.mp3" type="audio/mpeg"></audio>
@@ -440,31 +446,34 @@ function speakWelcome(){
 }
 let introFinished=false,voiceActivated=false;const introVideo=$('introVideo');
 function finishIntro(){if(introFinished)return;introFinished=true;$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}setTimeout(()=>$('dashboard').classList.remove('boot-sequence'),1100);if(data.baseKm===null){$('toolsInitialKm').value=data.baseKm??'';$('toolsScreen').classList.add('open');toast('Configurá el kilometraje inicial')}}
-function launchIntro(){introVideo.muted=true;introVideo.playsInline=true;playWelcomeAudio();const play=introVideo.play();if(play&&typeof play.catch==='function')play.catch(()=>{$('introHint').textContent='TOCÁ OMITIR INTRO SI EL VIDEO NO INICIA';$('skipIntro').textContent='ENTRAR AL TABLERO'})}
+function launchIntro(){introVideo.muted=true;introVideo.loop=true;introVideo.playsInline=true;playWelcomeAudio(true);const play=introVideo.play();if(play&&typeof play.catch==='function')play.catch(()=>{$('introHint').textContent='ANIMACIÓN NO DISPONIBLE · ESPERANDO AUDIO';$('skipIntro').textContent='ENTRAR AL TABLERO'})}
 introVideo.addEventListener('timeupdate',()=>{if(introVideo.duration>0)$('introProgress').style.width=Math.min(100,introVideo.currentTime/introVideo.duration*100)+'%'});
-introVideo.addEventListener('ended',()=>{ $('introHint').textContent='SISTEMAS LISTOS';finishIntro()});
+introVideo.addEventListener('ended',()=>{introVideo.currentTime=0;introVideo.play().catch(()=>{});});
 introVideo.addEventListener('error',()=>{$('introHint').textContent='VIDEO NO DISPONIBLE · CONTINUANDO';$('introProgress').style.width='100%';setTimeout(finishIntro,900)});
 
 const welcomeAudio=$('welcomeAudio');
-function playWelcomeAudio(restart=true){
+function playWelcomeAudio(restart=false){
  if(!welcomeAudio)return;
+ if(!welcomeAudio.paused&&!welcomeAudio.ended)return;
  if(restart)welcomeAudio.currentTime=0;
  const result=welcomeAudio.play();
  if(result&&typeof result.then==='function'){
-  result.then(()=>{voiceActivated=true;$('voiceButton').textContent='✓ AUDIO JARVIS ACTIVO';$('introHint').textContent='BIENVENIDA DEL SISTEMA';})
+  result.then(()=>{voiceActivated=true;$('voiceButton').textContent='✓ AUDIO JARVIS ACTIVO';$('introHint').textContent='BIENVENIDA DEL SISTEMA · PREPARANDO TABLERO';})
   .catch(()=>{$('voiceButton').textContent='▶ TOCÁ PARA ACTIVAR AUDIO';$('introHint').textContent='TOCÁ LA PANTALLA PARA HABILITAR EL AUDIO SI NO COMIENZA SOLO';});
  }
 }
 // Reintenta al primer gesto real del usuario si el navegador bloqueó el autoplay con sonido.
 function unlockWelcomeAudio(){
- if(voiceActivated||!welcomeAudio.paused)return;
- playWelcomeAudio(true);
+ if(!welcomeAudio||!welcomeAudio.paused||welcomeAudio.ended)return;
+ playWelcomeAudio(false);
 }
 ['pointerdown','touchstart','keydown'].forEach(type=>window.addEventListener(type,unlockWelcomeAudio,{passive:true}));
-$('voiceButton').onclick=()=>{playWelcomeAudio()};
+welcomeAudio.addEventListener('ended',()=>{$('introHint').textContent='SISTEMAS LISTOS';finishIntro()});
+welcomeAudio.addEventListener('error',()=>{$('introHint').textContent='NO SE PUDO REPRODUCIR EL AUDIO · PODÉS ENTRAR MANUALMENTE';$('skipIntro').textContent='ENTRAR AL TABLERO'});
+$('voiceButton').onclick=()=>{playWelcomeAudio(false)};
 $('quickMenu')?.addEventListener('click',()=>$('toolsScreen').classList.add('open'));
 
-$('skipIntro').onclick=()=>{introVideo.pause();finishIntro()};
+$('skipIntro').onclick=()=>{introVideo.pause();welcomeAudio.pause();finishIntro()};
 launchIntro();
 $('menuButton').onclick=()=>$('toolsScreen').classList.add('open');$('backDashboard').onclick=()=>$('toolsScreen').classList.remove('open');
 $('saveKilometer').onclick=()=>{const v=Number($('toolsInitialKm').value);if(!Number.isFinite(v)||v<0){toast('Ingresá un kilometraje válido');return}data.baseKm=v;save();renderOdo();$('toolsScreen').classList.remove('open');toast('Kilometraje inicial guardado')};
