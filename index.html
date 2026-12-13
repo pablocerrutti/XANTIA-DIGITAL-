@@ -289,6 +289,62 @@ body{background:#030912}
  .center-panel .map-frame{min-height:0}
 }
 
+
+/* Android Auto-inspired: interfaz de conducción clara, táctil y de alto contraste */
+:root{--bg:#080d12;--panel:#151d25;--line:#2b3945;--cyan:#65d9e8;--muted:#9aaab6;--green:#9ce7c0}
+body{background:#080d12;color:#f4f7f9}
+#dashboard{gap:12px;padding:clamp(10px,1.5vw,22px);background:linear-gradient(135deg,#0b1118,#101922 55%,#080d12)}
+.topbar{height:8%;min-height:42px;padding:0 16px;border:0;border-bottom:1px solid #2a3742;border-radius:0;background:transparent;box-shadow:none}
+.topbar:before,.topbar:after{display:none}
+.top-brand{font-size:clamp(15px,1.8vw,22px);letter-spacing:.08em;color:#f5f8fa}
+.top-brand span{color:#7de0ec}
+.status{font-size:clamp(11px,1.15vw,14px);color:#c1cbd2}
+.main-grid{grid-template-columns:minmax(145px,.72fr) minmax(340px,2.4fr) minmax(145px,.72fr);gap:clamp(10px,1.2vw,18px)}
+.panel{border:1px solid #2b3945;border-radius:22px;background:#151e27;box-shadow:0 8px 26px #0005;padding:clamp(12px,1.5vw,22px)}
+.panel:before,.panel:after{display:none}
+.side-panel{justify-content:space-evenly}
+.metric-block{border-bottom:1px solid #2b3945;padding:.75rem 0}
+.eyebrow{font-size:clamp(9px,.9vw,12px);letter-spacing:.12em;color:#9eacb7}
+.metric{font-size:clamp(21px,2.8vw,38px);font-weight:600;color:#f3f6f8;text-shadow:none}
+.center-panel{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(150px,.95fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:clamp(12px,1.4vw,20px);background:#121b24;border-color:#334451;box-shadow:0 12px 34px #0006}
+.center-panel:before,.center-panel:after{display:none}
+.center-panel .speed-label{grid-column:1/-1;grid-row:1;text-align:left;justify-self:start;color:#aab8c2;letter-spacing:.14em;font-size:clamp(10px,1vw,13px)}
+.center-panel .speed-gauge{grid-column:1;grid-row:2;width:min(100%,min(39vh,340px));background:conic-gradient(from 220deg,#4b91a5 0deg,#6bd6e3 145deg,#e6b66d 250deg,#293c49 250deg);box-shadow:0 0 0 5px #263943,0 0 0 6px #4c6876}
+.center-panel .speed-gauge:before{inset:8px;border:0;background:radial-gradient(circle at 50% 40%,#243744,#0d151d 72%);box-shadow:inset 0 4px 25px #0008}
+.center-panel .speed-gauge:after{display:none}
+.center-panel .speed{font-size:clamp(66px,9vw,126px);font-weight:300;letter-spacing:-.06em;text-shadow:none;color:#f5fafb}
+.center-panel .speed-unit{font-size:clamp(10px,1vw,13px);color:#83dce8;letter-spacing:.18em}
+.center-panel .odo-under{grid-column:1;grid-row:3;width:100%;border:0;border-radius:14px;background:#1b2934;padding:10px 14px;box-shadow:none}
+.center-panel .odo-under:before{display:none}
+.center-panel .odo-under .metric{font-size:clamp(22px,2.8vw,38px)}
+.center-panel .trip-line{font-size:12px;color:#aab9c3}
+.center-panel .gps-state{grid-column:1;grid-row:4;text-align:left;color:#8ce0b7;font-size:clamp(9px,.9vw,11px);letter-spacing:.08em}
+.center-panel .map-frame{grid-column:2;grid-row:2/5;min-height:0;height:100%;max-height:none;border:0;border-radius:16px;overflow:hidden;background:#0b1219;box-shadow:0 0 0 1px #354652}
+.center-panel .map-frame iframe{width:100%;height:100%;border:0}
+.bottom{height:13%;min-height:54px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:clamp(8px,1vw,14px)}
+.action{border:0;border-radius:16px;background:#202d38;color:#f3f7f9;font-size:clamp(10px,1vw,13px);font-weight:650;letter-spacing:.03em;box-shadow:none;gap:8px}
+.action .ico{color:#83deea;font-size:1.35em}
+.action:hover{background:#2a3a47;border:0;box-shadow:none}
+.hamburger{border:1px solid #405462;border-radius:14px;background:#202d38;color:#f4f7f9;box-shadow:none}
+.tools-screen{background:#0b1219}
+.tools-card{border:1px solid #344550;border-radius:18px;background:#151f28;box-shadow:none}
+.tools-card button,.tools-card input{border-radius:12px}
+#toast{border:1px solid #58727e;border-radius:14px;background:#1b2a34;color:#fff;box-shadow:0 8px 28px #0008}
+#voiceButton{border-radius:14px;background:#1b3943;border:1px solid #69cbd8;color:#eaffff}
+#skipIntro{border-radius:14px;background:#202d38;border:1px solid #52616b}
+@media(orientation:landscape) and (max-height:500px){
+ #dashboard{gap:6px;padding:6px}.topbar{min-height:28px}.main-grid{grid-template-columns:minmax(110px,.7fr) minmax(280px,2.4fr) minmax(110px,.7fr);gap:6px}
+ .panel{padding:8px;border-radius:14px}.center-panel{gap:5px;padding:8px}.center-panel .speed-gauge{width:min(100%,min(32vh,230px))}
+ .center-panel .speed{font-size:clamp(45px,8vh,78px)}.center-panel .odo-under{padding:4px 8px}.bottom{min-height:38px}.action{border-radius:10px;font-size:8px}
+}
+@media(orientation:landscape) and (max-width:700px){
+ .main-grid{grid-template-columns:minmax(78px,.65fr) minmax(260px,2.3fr) minmax(78px,.65fr);gap:5px}
+ .panel{padding:7px;border-radius:13px}.center-panel{grid-template-columns:minmax(0,1fr) minmax(90px,.82fr);gap:5px}
+ .center-panel .speed-gauge{width:min(100%,min(30vh,190px))}.center-panel .speed{font-size:clamp(42px,8vw,72px)}
+ .side-panel .metric{font-size:clamp(14px,2.3vw,20px)}.action{font-size:7px;gap:3px;padding:4px}
+}
+@media(orientation:portrait){.main-grid{grid-template-columns:1fr}.center-panel{grid-template-columns:1fr}.center-panel .map-frame{display:none}}
+
 </style>
 </head>
 <body>
@@ -297,6 +353,7 @@ body{background:#030912}
  <video id="introVideo" class="intro-video" autoplay muted playsinline preload="auto">
   <source src="./Animación.mp4.MP4" type="video/mp4">
  </video>
+ <audio id="welcomeAudio" preload="auto" playsinline src="./voice/Jarvis-2026-12-13-19-02-%C2%ABHola-Pablo.-Todos-los-sistemas-del-vehi%CC%81culo-rev.mp3"></audio>
  <div class="intro-shade"></div>
  <div class="intro-grid"></div>
  <div class="intro-content">
@@ -305,7 +362,7 @@ body{background:#030912}
   <div class="intro-sub">SISTEMA DE A BORDO · 1.8i 16V</div>
   <div class="intro-progress"><span id="introProgress"></span></div>
   <div class="intro-sub" id="introHint">INICIALIZANDO SISTEMAS</div>
-  <div class="intro-buttons"><button id="voiceButton" type="button">ACTIVAR VOZ</button><button id="skipIntro" type="button">OMITIR INTRO</button></div>
+  <div class="intro-buttons"><button id="voiceButton" type="button">▶ ACTIVAR AUDIO JARVIS</button><button id="skipIntro" type="button">OMITIR INTRO</button></div>
  </div>
 </section>
 <section id="dashboard" class="screen">
@@ -317,7 +374,7 @@ body{background:#030912}
   </main>
   <aside class="panel side-panel"><div class="metric-block"><div class="eyebrow">PRECISIÓN GPS</div><div class="metric" id="accuracy">-- <span class="unit">m</span></div></div><div class="metric-block"><div class="eyebrow">HORA LOCAL</div><div class="metric" id="clockSide">--:--</div></div></aside>
  </div>
- <nav class="bottom"><a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> YOUTUBE MUSIC · BRAVE</a></nav>
+ <nav class="bottom"><a class="action" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a><a class="action" href="https://maps.google.com" target="_blank" rel="noopener"><span class="ico">⌖</span> MAPS</a><a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> MÚSICA</a><a class="action" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="ico">▶</span> VIDEO</a><button class="hamburger" id="quickMenu" aria-label="Configuración">⚙</button></nav>
 </section>
 </div>
 <section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>MENÚ · CONFIGURACIÓN</b></header><div class="tools-content"><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="toolsInitialKm">Kilometraje inicial (km)</label><input id="toolsInitialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveKilometer">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>Registros del viaje</h2><p>El tiempo de viaje y la velocidad promedio solo se muestran mientras este registro está activo.</p><button id="recordButton">INICIAR REGISTROS</button><p id="recordStatus">Registros desactivados.</p></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
@@ -383,11 +440,24 @@ function speakWelcome(){
 }
 let introFinished=false,voiceActivated=false;const introVideo=$('introVideo');
 function finishIntro(){if(introFinished)return;introFinished=true;$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}setTimeout(()=>$('dashboard').classList.remove('boot-sequence'),1100);if(data.baseKm===null){$('toolsInitialKm').value=data.baseKm??'';$('toolsScreen').classList.add('open');toast('Configurá el kilometraje inicial')}}
-function launchIntro(){introVideo.muted=true;introVideo.playsInline=true;const play=introVideo.play();if(play&&typeof play.catch==='function')play.catch(()=>{$('introHint').textContent='TOCÁ OMITIR INTRO SI EL VIDEO NO INICIA';$('skipIntro').textContent='ENTRAR AL TABLERO'})}
+function launchIntro(){introVideo.muted=true;introVideo.playsInline=true;playWelcomeAudio();const play=introVideo.play();if(play&&typeof play.catch==='function')play.catch(()=>{$('introHint').textContent='TOCÁ OMITIR INTRO SI EL VIDEO NO INICIA';$('skipIntro').textContent='ENTRAR AL TABLERO'})}
 introVideo.addEventListener('timeupdate',()=>{if(introVideo.duration>0)$('introProgress').style.width=Math.min(100,introVideo.currentTime/introVideo.duration*100)+'%'});
 introVideo.addEventListener('ended',()=>{ $('introHint').textContent='SISTEMAS LISTOS';finishIntro()});
 introVideo.addEventListener('error',()=>{$('introHint').textContent='VIDEO NO DISPONIBLE · CONTINUANDO';$('introProgress').style.width='100%';setTimeout(finishIntro,900)});
-$('voiceButton').onclick=()=>{voiceActivated=true;speakWelcome();$('voiceButton').textContent='VOZ ACTIVADA'};
+
+const welcomeAudio=$('welcomeAudio');
+function playWelcomeAudio(){
+ if(!welcomeAudio)return;
+ welcomeAudio.currentTime=0;
+ const result=welcomeAudio.play();
+ if(result&&typeof result.then==='function'){
+  result.then(()=>{$('voiceButton').textContent='✓ AUDIO JARVIS ACTIVO';$('introHint').textContent='BIENVENIDA DEL SISTEMA';voiceActivated=true})
+  .catch(()=>{$('voiceButton').textContent='▶ TOCÁ PARA ACTIVAR AUDIO';$('introHint').textContent='EL NAVEGADOR ESPERA UNA INTERACCIÓN PARA REPRODUCIR LA VOZ'}) ;
+ }
+}
+$('voiceButton').onclick=()=>{playWelcomeAudio()};
+$('quickMenu')?.addEventListener('click',()=>$('toolsScreen').classList.add('open'));
+
 $('skipIntro').onclick=()=>{introVideo.pause();finishIntro()};
 launchIntro();
 $('menuButton').onclick=()=>$('toolsScreen').classList.add('open');$('backDashboard').onclick=()=>$('toolsScreen').classList.remove('open');
