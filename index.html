@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d12">
+<meta name="description" content="Tablero multimedia horizontal para Citroën Xantia">
+<link rel="manifest" href="manifest.webmanifest">
+<title>XANTIA DIGITAL</title>
+<style>
+:root{color-scheme:dark;--bg:#090d12;--panel:#111922;--line:#273541;--muted:#8495a4;--white:#edf4f8;--cyan:#68d9ed;--green:#9ce7c0;--amber:#e9b96d}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% 40%,#182633 0,#090d12 68%)}
+button,input{font:inherit}button{border:1px solid #344451;background:#18232d;color:var(--white);border-radius:12px;padding:.7rem 1rem;cursor:pointer}button:active{transform:scale(.98)}
+#app{height:100dvh;width:100vw;min-height:260px;display:flex;align-items:stretch;justify-content:center}
+.screen{width:100%;height:100%;display:none}.screen.active{display:flex}
+#intro{position:relative;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(90deg,#080c11 0%,#111b25 52%,#080c11 100%)}
+.intro-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+.intro-content{position:relative;z-index:2;text-align:center;width:min(92%,1100px)}
+.brand{letter-spacing:.32em;font-size:clamp(12px,1.7vw,20px);color:var(--cyan);font-weight:700}
+.intro-title{font-size:clamp(30px,6vw,76px);letter-spacing:.12em;margin:.4rem 0}
+.intro-sub{color:#9aabb9;letter-spacing:.22em;font-size:clamp(9px,1.2vw,14px)}
+.car-wrap{margin:1.5vh auto 2vh;width:min(80vw,900px);height:34vh;min-height:105px;display:flex;align-items:center;justify-content:center;animation:carEnter 1.5s cubic-bezier(.2,.8,.2,1) both}
+.car-wrap img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 18px 18px #0009);mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%)}
+@keyframes carEnter{from{opacity:0;transform:translateX(-9%) scale(.94)}to{opacity:1;transform:translateX(0) scale(1)}}
+#start{margin-top:1.3rem;border-color:#4b9fb2;background:linear-gradient(135deg,#16333d,#14222c);padding:.9rem 2.3rem;letter-spacing:.16em;font-weight:700}
+#dashboard{padding:clamp(8px,1.3vw,20px);gap:clamp(8px,1.3vw,18px);flex-direction:column;background:radial-gradient(ellipse at 50% 42%,#17232d,#090d12 75%)}
+.topbar{height:10%;min-height:34px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 .7rem}
+.top-brand{font-weight:800;letter-spacing:.18em;font-size:clamp(12px,1.6vw,19px)}.top-brand span{color:var(--cyan)}
+.status{display:flex;gap:clamp(8px,1.8vw,24px);align-items:center;color:var(--muted);font-size:clamp(9px,1.1vw,13px)}
+.main-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(140px,1fr) minmax(240px,1.7fr) minmax(140px,1fr);gap:clamp(8px,1.4vw,20px)}
+.panel{background:linear-gradient(145deg,#141e28dd,#0e151ddd);border:1px solid var(--line);border-radius:clamp(12px,1.6vw,22px);padding:clamp(10px,1.5vw,22px);display:flex;flex-direction:column;justify-content:space-around;min-width:0;box-shadow:0 10px 35px #0003}
+.eyebrow{color:var(--muted);font-size:clamp(8px,1vw,12px);letter-spacing:.18em;text-transform:uppercase}
+.metric{font-size:clamp(19px,3vw,42px);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.unit{font-size:.36em;color:var(--muted);margin-left:.3em;letter-spacing:.1em}
+.metric-block{border-bottom:1px solid #273541;padding:.25rem 0 .8rem}.metric-block:last-child{border:0}
+.center-panel{position:relative;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.center-panel:before{content:"";position:absolute;width:75%;aspect-ratio:1;border-radius:50%;border:1px solid #4cc3d21c;box-shadow:0 0 60px #4cc3d20a,inset 0 0 60px #4cc3d20a}
+.speed-label{position:relative;color:var(--muted);letter-spacing:.25em;font-size:clamp(9px,1.1vw,13px)}
+.speed{position:relative;font-size:clamp(64px,13vw,170px);font-weight:250;line-height:.98;letter-spacing:-.06em;font-variant-numeric:tabular-nums;text-shadow:0 0 28px #63d7e533}
+.speed-unit{position:relative;color:var(--cyan);letter-spacing:.28em;font-size:clamp(10px,1.2vw,14px)}
+.gps-state{position:relative;margin-top:1rem;color:var(--muted);font-size:clamp(8px,.95vw,11px);letter-spacing:.12em}
+.bottom{height:16%;min-height:52px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:clamp(6px,1vw,14px)}
+.action{display:flex;align-items:center;justify-content:center;gap:.55rem;text-decoration:none;color:var(--white);background:#121c25;border:1px solid var(--line);border-radius:13px;font-size:clamp(9px,1.1vw,13px);letter-spacing:.06em;min-width:0}
+.action .ico{font-size:1.3em;color:var(--cyan)}.action:hover{border-color:#4b9fb2;background:#172832}
+#settings{background:#090d12;position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:18px}#settings.open{display:flex}
+.settings-card{width:min(92vw,480px);background:#111922;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 20px 80px #000b}
+.settings-card h2{margin:0 0 1rem}.settings-card p{color:var(--muted);font-size:13px;line-height:1.5}.settings-card input{width:100%;padding:12px;background:#080d12;color:white;border:1px solid #344451;border-radius:10px;margin:.5rem 0 1rem}
+.settings-actions{display:flex;gap:10px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);background:#182832;border:1px solid #4b9fb2;border-radius:20px;padding:9px 16px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}#toast.show{opacity:1}
+@media(max-aspect-ratio:1/1){.topbar{height:8%}.main-grid{grid-template-columns:1fr 1.5fr 1fr}.panel{padding:8px}.bottom{height:18%}.action{font-size:8px}.speed{font-size:15vw}}
+@media(max-height:360px){#dashboard{padding:6px;gap:6px}.topbar{min-height:25px}.bottom{min-height:42px}.panel{padding:7px}.metric-block{padding-bottom:4px}.gps-state{margin-top:4px}}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="intro" class="screen active">
+ <div class="intro-grid"></div><div class="intro-content">
+  <div class="brand">CITROËN · DIGITAL COCKPIT</div><div class="intro-title">XANTIA DIGITAL</div><div class="intro-sub">TU VIAJE · TU TABLERO</div>
+  <div class="car-wrap"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a1/Citroen_Xantia_1.8i_SX_1996_%2850102380616%29.jpg" alt="Citroën Xantia 1.8i SX 1996 gris plata"></div>
+  <div class="intro-sub">1.8i 16V · EDICIÓN PERSONAL</div><button id="start">ENCENDER TABLERO</button>
+ </div>
+</section>
+<section id="dashboard" class="screen">
+ <header class="topbar"><div class="top-brand">CITROËN <span>XANTIA</span></div><div class="status"><span id="clock">--:--</span><span id="gpsBadge">GPS DESCONECTADO</span><span id="battery">BATERÍA --</span></div></header>
+ <div class="main-grid">
+  <aside class="panel">
+   <div class="metric-block"><div class="eyebrow">Odómetro total</div><div class="metric" id="odo">000000 <span class="unit">km</span></div></div>
+   <div class="metric-block"><div class="eyebrow">Viaje actual</div><div class="metric" id="trip">0.0 <span class="unit">km</span></div></div>
+   <div class="metric-block"><div class="eyebrow">Velocidad media</div><div class="metric" id="avg">0 <span class="unit">km/h</span></div></div>
+  </aside>
+  <main class="panel center-panel">
+   <div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed" id="speed">0</div><div class="speed-unit">KM / H</div><div class="gps-state" id="gpsState">ESPERANDO INICIO GPS</div>
+  </main>
+  <aside class="panel">
+   <div class="metric-block"><div class="eyebrow">Precisión GPS</div><div class="metric" id="accuracy">-- <span class="unit">m</span></div></div>
+   <div class="metric-block"><div class="eyebrow">Tiempo de viaje</div><div class="metric" id="elapsed">00:00</div></div>
+   <div class="metric-block"><div class="eyebrow">Estado</div><div class="metric" id="stateText" style="font-size:clamp(13px,1.7vw,22px)">En espera</div></div>
+  </aside>
+ </div>
+ <nav class="bottom">
+  <a class="action" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a>
+  <a class="action" href="https://maps.google.com" target="_blank" rel="noopener"><span class="ico">⌖</span> MAPS</a>
+  <a class="action" href="https://music.youtube.com" target="_blank" rel="noopener"><span class="ico">♫</span> YOUTUBE MUSIC</a>
+  <button class="action" id="gpsButton"><span class="ico">◎</span> INICIAR GPS</button>
+  <button class="action" id="settingsButton" aria-label="Configuración">⚙</button>
+ </nav>
+</section>
+</div>
+<div id="settings">
+ <div class="settings-card"><h2>Configuración del vehículo</h2><p>Ingresá el kilometraje que marca actualmente el odómetro real. El contador de esta aplicación será auxiliar y se guardará en este navegador.</p>
+ <label for="initialKm">Kilometraje inicial (km)</label><input id="initialKm" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej. 190000">
+ <p id="settingsNote">Los datos quedan guardados localmente en este dispositivo.</p>
+ <div class="settings-actions"><button id="cancelSettings">CANCELAR</button><button id="saveSettings">GUARDAR</button></div></div>
+</div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const STORE='xantia-digital-v1';
+let data=JSON.parse(localStorage.getItem(STORE)||'{"baseKm":null,"addedKm":0}');
+let watchId=null,lastPoint=null,tripMeters=0,speedSamples=[],startedAt=null,elapsedTimer=null;
+function save(){localStorage.setItem(STORE,JSON.stringify(data))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function fmt(n,d=0){return Number(n||0).toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function renderOdo(){$('odo').innerHTML=fmt((Number(data.baseKm)||0)+(Number(data.addedKm)||0),1)+' <span class="unit">km</span>'}
+function clock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'})}
+setInterval(clock,1000);clock();renderOdo();
+$('start').addEventListener('click',async()=>{ $('intro').classList.remove('active');$('dashboard').classList.add('active');try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){} if(data.baseKm===null){$('settings').classList.add('open');$('initialKm').value=''} });
+$('settingsButton').onclick=()=>{$('initialKm').value=data.baseKm??'';$('settings').classList.add('open')};
+$('cancelSettings').onclick=()=>$('settings').classList.remove('open');
+$('saveSettings').onclick=()=>{const v=Number($('initialKm').value);if(!Number.isFinite(v)||v<0){toast('Ingresá un kilometraje válido');return}data.baseKm=v;save();renderOdo();$('settings').classList.remove('open');toast('Kilometraje inicial guardado')};
+function haversine(a,b){const R=6371000,p=Math.PI/180,dp=(b.lat-a.lat)*p,dl=(b.lon-a.lon)*p;const x=Math.sin(dp/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+function startGps(){
+ if(!('geolocation'in navigator)){toast('Este navegador no ofrece geolocalización');return}
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;$('gpsButton').innerHTML='<span class="ico">◎</span> INICIAR GPS';$('gpsBadge').textContent='GPS PAUSADO';$('gpsState').textContent='GPS EN PAUSA';$('stateText').textContent='En pausa';return}
+ watchId=navigator.geolocation.watchPosition(pos=>{
+  const c=pos.coords,now={lat:c.latitude,lon:c.longitude,time:pos.timestamp};
+  $('accuracy').innerHTML=fmt(c.accuracy,0)+' <span class="unit">m</span>';
+  if(c.accuracy>35){$('gpsState').textContent='SEÑAL DÉBIL · ESPERANDO MEJOR PRECISIÓN';return}
+  $('gpsBadge').textContent='GPS ACTIVO';$('gpsState').textContent='SEÑAL GPS ESTABLE';$('stateText').textContent='Conectado';
+  let kmh=Number.isFinite(c.speed)&&c.speed>=0?c.speed*3.6:0;
+  if(lastPoint){const dt=(now.time-lastPoint.time)/1000,dist=haversine(lastPoint,now);if(dt>0&&dt<15&&dist<250&&dist>2){tripMeters+=dist;data.addedKm+=dist/1000;save();renderOdo();}}
+  lastPoint=now;
+  if(kmh>220)kmh=0;
+  if(kmh<1)kmh=0;
+  $('speed').textContent=Math.round(kmh);
+  if(kmh>2){speedSamples.push(kmh);if(speedSamples.length>100)speedSamples.shift()}
+  $('trip').innerHTML=fmt(tripMeters/1000,1)+' <span class="unit">km</span>';
+  const avg=speedSamples.length?speedSamples.reduce((a,b)=>a+b,0)/speedSamples.length:0;
+  $('avg').innerHTML=fmt(avg,0)+' <span class="unit">km/h</span>';
+  if(!startedAt){startedAt=Date.now();elapsedTimer=setInterval(()=>{const s=Math.floor((Date.now()-startedAt)/1000);$('elapsed').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)}
+ },err=>{toast(err.code===1?'Permiso GPS denegado':'No se pudo obtener señal GPS');$('gpsState').textContent='ERROR DE GPS'}, {enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+ $('gpsButton').innerHTML='<span class="ico">Ⅱ</span> PAUSAR GPS';$('gpsBadge').textContent='BUSCANDO GPS';$('gpsState').textContent='BUSCANDO SEÑAL GPS';
+}
+$('gpsButton').onclick=startGps;
+if(navigator.getBattery){navigator.getBattery().then(b=>{const update=()=>$('battery').textContent='BATERÍA '+Math.round(b.level*100)+'%';update();b.addEventListener('levelchange',update)})}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
