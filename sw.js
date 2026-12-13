@@ -1,5 +1,5 @@
-const CACHE='xantia-digital-v3';
-const CORE=['./','./index.html','./manifest.webmanifest','./voice/voices.json'];
+const CACHE='xantia-digital-v4';
+const CORE=['./','./index.html','./manifest.webmanifest','./voice/voices.json','./voice/Jarvis-2026-12-13-19-02-%C2%ABHola-Pablo.-Todos-los-sistemas-del-vehi%CC%81culo-rev.mp3'];
 
 self.addEventListener('install',event=>{
  event.waitUntil(
