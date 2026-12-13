@@ -223,6 +223,19 @@ function startGps(){
 $('gpsButton').onclick=startGps;$('gpsSettingsButton').onclick=startGps;$('initialKm').value=data.baseKm??'';
 if(navigator.geolocation)setTimeout(()=>{if(watchId===null)startGps()},300);
 if(navigator.getBattery){navigator.getBattery().then(b=>{const update=()=>$('battery').textContent='BATERÍA '+Math.round(b.level*100)+'%';update();b.addEventListener('levelchange',update)})}
-if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator && location.protocol.startsWith('http')){
+ let refreshing=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(refreshing)return;
+  refreshing=true;
+  location.reload();
+ });
+ window.addEventListener('load',async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+   await registration.update();
+  }catch(error){console.warn('No se pudo comprobar la actualización de XANTIA DIGITAL',error)}
+ });
+}
 </script>
 </body></html>
