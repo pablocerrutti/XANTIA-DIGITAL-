@@ -1,0 +1,26 @@
+{
+  "language": "es-UY",
+  "rate": 0.88,
+  "pitch": 0.78,
+  "volume": 1,
+  "preferredVoiceHints": [
+    "male",
+    "mascul",
+    "raul",
+    "jorge",
+    "david",
+    "pablo",
+    "enrique",
+    "diego",
+    "carlos",
+    "miguel",
+    "antonio"
+  ],
+  "fallbackLanguages": [
+    "es-UY",
+    "es-AR",
+    "es-ES",
+    "es-MX"
+  ],
+  "description": "Perfil de voz grave en español para el sistema de voz instalado en Android o navegador."
+}
