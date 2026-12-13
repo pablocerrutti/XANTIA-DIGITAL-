@@ -17,10 +17,10 @@ En el repositorio: Settings → Pages → Deploy from a branch → Branch `main`
 - Accesos a Waze y YouTube Music abren servicios externos; el navegador no controla esas aplicaciones.
 - La orientación horizontal se recomienda y se optimiza visualmente; el bloqueo real depende del navegador o de una futura APK nativa.
 
-## Fotografía de referencia
-Citroën Xantia 1.8i SX 1996, fotografía de RL GNZLZ, vía Wikimedia Commons. Licencia CC BY-SA 2.0. Fuente: https://commons.wikimedia.org/wiki/File:Citroen_Xantia_1.8i_SX_1996_(50102380616).jpg
-
-Si se recorta, recolorea o anima la fotografía, indicar los cambios y conservar la atribución/licencia compatible.
+## Publicación y comprobaciones
+- El contenido estático se publica desde la raíz del repositorio mediante GitHub Pages.
+- No se necesita Node.js, npm, compilación local ni dependencias externas para generar el sitio.
+- La animación de bienvenida se carga desde `Animación.mp4.MP4` en la raíz.
 
 ## Próximas etapas
 1. Ajustar el diseño al modelo y resolución exactos del dispositivo Android.
