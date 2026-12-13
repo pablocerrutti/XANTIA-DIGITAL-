@@ -134,14 +134,14 @@ html,body{min-width:0;min-height:0}
   <aside class="panel">
    <div class="metric-block"><div class="eyebrow">VELOCIDAD MEDIA</div><div class="metric" id="avg">0 <span class="unit">km/h</span></div></div>
    <div class="metric-block"><div class="eyebrow">TIEMPO DE VIAJE</div><div class="metric" id="elapsed">00:00</div></div>
-   <div class="metric-block"><div class="eyebrow">Velocidad media</div><div class="metric" id="avg">0 <span class="unit">km/h</span></div></div>
+   
   </aside>
   <main class="panel center-panel">
    <div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge"><div class="speed" id="speed">0</div><div class="speed-unit">KM / H</div></div><div class="odo-under"><div class="eyebrow">ODÓMETRO TOTAL</div><div class="metric" id="odo">000000 <span class="unit">km</span></div><div class="trip-line">VIAJE <strong id="trip">0.0 km</strong></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div><div class="map-frame"><iframe id="wazeMap" title="Mapa en vivo Waze" src="https://embed.waze.com/es/iframe?zoom=13&lat=-34.9011&lon=-56.1645&pin=1"></iframe></div>
   </main>
   <aside class="panel">
    <div class="metric-block"><div class="eyebrow">Precisión GPS</div><div class="metric" id="accuracy">-- <span class="unit">m</span></div></div>
-   <div class="metric-block"><div class="eyebrow">Tiempo de viaje</div><div class="metric" id="elapsed">00:00</div></div>
+   
    <div class="metric-block"><div class="eyebrow">Estado</div><div class="metric" id="stateText" style="font-size:clamp(13px,1.7vw,22px)">En espera</div></div>
   </aside>
  </div>
@@ -154,13 +154,7 @@ html,body{min-width:0;min-height:0}
  </nav>
 </section>
 </div>
-<div id="settings">
- <div class="settings-card"><h2>Configuración del vehículo</h2><p>Ingresá el kilometraje que marca actualmente el odómetro real. El contador de esta aplicación será auxiliar y se guardará en este navegador.</p>
- <label for="initialKm">Kilometraje inicial (km)</label><input id="initialKm" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej. 190000">
- <p id="settingsNote">Los datos quedan guardados localmente en este dispositivo.</p>
- <div class="settings-actions"><button id="cancelSettings">CANCELAR</button><button id="saveSettings">GUARDAR</button></div></div>
-</div>
-<section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>MENÚ · CONFIGURACIÓN</b></header><div class="tools-content"><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="initialKm">Kilometraje inicial (km)</label><input id="initialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveSettings">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://www.waze.com/ul" target="_blank">Waze · Navegación</a><a href="https://maps.google.com" target="_blank">Google Maps</a><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
+<section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>MENÚ · CONFIGURACIÓN</b></header><div class="tools-content"><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="toolsInitialKm">Kilometraje inicial (km)</label><input id="toolsInitialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveKilometer">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://www.waze.com/ul" target="_blank">Waze · Navegación</a><a href="https://maps.google.com" target="_blank">Google Maps</a><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -196,7 +190,7 @@ function speakWelcome(){
  window.speechSynthesis.speak(msg);
 }
 let introFinished=false;async function finishIntro(){if(introFinished)return;introFinished=true;$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}setTimeout(()=>{$('dashboard').classList.remove('boot-sequence');speakWelcome()},900);if(data.baseKm===null){$('initialKm').value='';$('toolsScreen').classList.add('open');toast('Configurá el kilometraje inicial')}}$('introVideo').addEventListener('ended',finishIntro);$('introVideo').addEventListener('error',finishIntro);$('skipIntro').onclick=finishIntro;setTimeout(()=>{if($('intro').classList.contains('active'))finishIntro()},10000);$('menuButton').onclick=()=>$('toolsScreen').classList.add('open');$('backDashboard').onclick=()=>$('toolsScreen').classList.remove('open');
-$('saveSettings').onclick=()=>{const v=Number($('initialKm').value);if(!Number.isFinite(v)||v<0){toast('Ingresá un kilometraje válido');return}data.baseKm=v;save();renderOdo();$('toolsScreen').classList.remove('open');toast('Kilometraje inicial guardado')};
+$('saveKilometer').onclick=()=>{const v=Number($('toolsInitialKm').value);if(!Number.isFinite(v)||v<0){toast('Ingresá un kilometraje válido');return}data.baseKm=v;save();renderOdo();$('toolsScreen').classList.remove('open');toast('Kilometraje inicial guardado')};
 function haversine(a,b){const R=6371000,p=Math.PI/180,dp=(b.lat-a.lat)*p,dl=(b.lon-a.lon)*p;const x=Math.sin(dp/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function startGps(){
  if(!('geolocation'in navigator)){toast('Este navegador no ofrece geolocalización');return}
@@ -220,7 +214,7 @@ function startGps(){
  },err=>{toast(err.code===1?'Permiso GPS denegado':'No se pudo obtener señal GPS');$('gpsState').textContent='ERROR DE GPS'}, {enableHighAccuracy:true,maximumAge:1000,timeout:15000});
  $('gpsButton').innerHTML='<span class="ico">Ⅱ</span> PAUSAR GPS';$('gpsBadge').textContent='BUSCANDO GPS';$('gpsState').textContent='BUSCANDO SEÑAL GPS';
 }
-$('gpsButton').onclick=startGps;$('gpsSettingsButton').onclick=startGps;$('initialKm').value=data.baseKm??'';
+$('gpsButton').onclick=startGps;$('gpsSettingsButton').onclick=startGps;$('toolsInitialKm').value=data.baseKm??'';
 if(navigator.geolocation)setTimeout(()=>{if(watchId===null)startGps()},300);
 if(navigator.getBattery){navigator.getBattery().then(b=>{const update=()=>$('battery').textContent='BATERÍA '+Math.round(b.level*100)+'%';update();b.addEventListener('levelchange',update)})}
 if('serviceWorker'in navigator && location.protocol.startsWith('http')){
