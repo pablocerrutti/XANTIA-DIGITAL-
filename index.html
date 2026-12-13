@@ -234,6 +234,8 @@ document.querySelectorAll('[data-brave-music]').forEach(link=>link.addEventListe
   window.location.href='intent://music.youtube.com/#Intent;scheme=https;package=com.brave.browser;S.browser_fallback_url='+fallback+';end';
  }
 }));
+let voiceConfig={language:'es-UY',rate:.88,pitch:.78,preferredVoiceHints:['male','raul','jorge','david','enrique','diego','carlos'],fallbackLanguages:['es-UY','es-AR','es-ES','es-MX']};
+fetch('./voice/voices.json').then(r=>{if(!r.ok)throw new Error('voice config');return r.json()}).then(config=>{voiceConfig={...voiceConfig,...config}}).catch(()=>{});
 const STORE='xantia-digital-v1';
 let data=JSON.parse(localStorage.getItem(STORE)||'{"baseKm":null,"addedKm":0}');
 let watchId=null,lastPoint=null,tripMeters=0,speedSamples=[],startedAt=null,elapsedTimer=null,recordsActive=false;
@@ -247,12 +249,12 @@ function speakWelcome(){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('La voz no está disponible en este navegador');return}
  window.speechSynthesis.cancel();
  const msg=new SpeechSynthesisUtterance('Hola Pablo. Todos los sistemas del vehículo revisados y listos para desplazarnos. Por favor, todos los ocupantes, colóquense el cinturón de seguridad.');
- msg.lang='es-UY';msg.rate=.88;msg.pitch=.78;msg.volume=1;
+ msg.lang=voiceConfig.language||'es-UY';msg.rate=voiceConfig.rate??.88;msg.pitch=voiceConfig.pitch??.78;msg.volume=1;
  const voices=window.speechSynthesis.getVoices();
  const spanishVoices=voices.filter(v=>/^es(-|_)/i.test(v.lang));
- const maleHints=/male|mascul|raul|jorge|david|pablo|enrique|diego|carlos|miguel|antonio|claude/i;
+ const maleHints=new RegExp((voiceConfig.preferredVoiceHints||['male','raul','jorge','david','enrique','diego','carlos']).join('|'),'i');
  const spanishMale=spanishVoices.find(v=>maleHints.test(v.name));
- const spanishPreferred=spanishVoices.find(v=>/uy|ar|es|mx/i.test(v.lang));
+ const preferredLocales=voiceConfig.fallbackLanguages||['es-UY','es-AR','es-ES','es-MX'];const spanishPreferred=preferredLocales.map(lang=>spanishVoices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())).find(Boolean);
  const selectedVoice=spanishMale||spanishPreferred||spanishVoices[0];
  if(selectedVoice)msg.voice=selectedVoice;
  window.speechSynthesis.speak(msg);
