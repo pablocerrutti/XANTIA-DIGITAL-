@@ -353,7 +353,7 @@ body{background:#080d12;color:#f4f7f9}
  <video id="introVideo" class="intro-video" autoplay muted playsinline preload="auto">
   <source src="./Animación.mp4.MP4" type="video/mp4">
  </video>
- <audio id="welcomeAudio" preload="auto" playsinline src="./voice/Jarvis-2026-12-13-19-02-%C2%ABHola-Pablo.-Todos-los-sistemas-del-vehi%CC%81culo-rev.mp3"></audio>
+ <audio id="welcomeAudio" autoplay preload="auto" playsinline src="./voice/Jarvis-2026-12-13-19-02-%C2%ABHola-Pablo.-Todos-los-sistemas-del-vehi%CC%81culo-rev.mp3"><source src="./voice/Jarvis-2026-12-13-19-02-%C2%ABHola-Pablo.-Todos-los-sistemas-del-vehi%CC%81culo-rev.mp3" type="audio/mpeg"></audio>
  <div class="intro-shade"></div>
  <div class="intro-grid"></div>
  <div class="intro-content">
@@ -446,15 +446,21 @@ introVideo.addEventListener('ended',()=>{ $('introHint').textContent='SISTEMAS L
 introVideo.addEventListener('error',()=>{$('introHint').textContent='VIDEO NO DISPONIBLE · CONTINUANDO';$('introProgress').style.width='100%';setTimeout(finishIntro,900)});
 
 const welcomeAudio=$('welcomeAudio');
-function playWelcomeAudio(){
+function playWelcomeAudio(restart=true){
  if(!welcomeAudio)return;
- welcomeAudio.currentTime=0;
+ if(restart)welcomeAudio.currentTime=0;
  const result=welcomeAudio.play();
  if(result&&typeof result.then==='function'){
-  result.then(()=>{$('voiceButton').textContent='✓ AUDIO JARVIS ACTIVO';$('introHint').textContent='BIENVENIDA DEL SISTEMA';voiceActivated=true})
-  .catch(()=>{$('voiceButton').textContent='▶ TOCÁ PARA ACTIVAR AUDIO';$('introHint').textContent='EL NAVEGADOR ESPERA UNA INTERACCIÓN PARA REPRODUCIR LA VOZ'}) ;
+  result.then(()=>{voiceActivated=true;$('voiceButton').textContent='✓ AUDIO JARVIS ACTIVO';$('introHint').textContent='BIENVENIDA DEL SISTEMA';})
+  .catch(()=>{$('voiceButton').textContent='▶ TOCÁ PARA ACTIVAR AUDIO';$('introHint').textContent='TOCÁ LA PANTALLA PARA HABILITAR EL AUDIO SI NO COMIENZA SOLO';});
  }
 }
+// Reintenta al primer gesto real del usuario si el navegador bloqueó el autoplay con sonido.
+function unlockWelcomeAudio(){
+ if(voiceActivated||!welcomeAudio.paused)return;
+ playWelcomeAudio(true);
+}
+['pointerdown','touchstart','keydown'].forEach(type=>window.addEventListener(type,unlockWelcomeAudio,{passive:true}));
 $('voiceButton').onclick=()=>{playWelcomeAudio()};
 $('quickMenu')?.addEventListener('click',()=>$('toolsScreen').classList.add('open'));
 
