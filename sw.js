@@ -1,5 +1,59 @@
-const CACHE='xantia-digital-v1';
+const CACHE='xantia-digital-v2';
 const CORE=['./','./index.html','./manifest.webmanifest'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(r.ok&&new URL(e.request.url).origin===location.origin){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match('./index.html'))))});
+
+self.addEventListener('install',event=>{
+ event.waitUntil(
+  caches.open(CACHE)
+   .then(cache=>cache.addAll(CORE))
+   .then(()=>self.skipWaiting())
+ );
+});
+
+self.addEventListener('activate',event=>{
+ event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(key=>key.startsWith('xantia-digital-')&&key!==CACHE).map(key=>caches.delete(key)));
+  await self.clients.claim();
+  const clientsList=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  clientsList.forEach(client=>client.postMessage({type:'XANTIA_NEW_VERSION'}));
+ })());
+});
+
+self.addEventListener('fetch',event=>{
+ const request=event.request;
+ if(request.method!=='GET')return;
+ const url=new URL(request.url);
+ if(url.origin!==self.location.origin)return;
+
+ // Las páginas HTML siempre se validan con el servidor para evitar mostrar una versión vieja.
+ if(request.mode==='navigate'||url.pathname.endsWith('/index.html')||url.pathname==='/'){
+  event.respondWith((async()=>{
+   try{
+    const response=await fetch(request,{cache:'no-store'});
+    if(response.ok){
+     const cache=await caches.open(CACHE);
+     await cache.put('./index.html',response.clone());
+    }
+    return response;
+   }catch(error){
+    return (await caches.match('./index.html'))||Response.error();
+   }
+  })());
+  return;
+ }
+
+ event.respondWith((async()=>{
+  const cached=await caches.match(request);
+  if(cached)return cached;
+  try{
+   const response=await fetch(request);
+   if(response.ok){
+    const cache=await caches.open(CACHE);
+    await cache.put(request,response.clone());
+   }
+   return response;
+  }catch(error){
+   return cached||Response.error();
+  }
+ })());
+});
