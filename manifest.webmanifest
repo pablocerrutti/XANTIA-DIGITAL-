@@ -1,0 +1,11 @@
+{
+ "name":"XANTIA DIGITAL",
+ "short_name":"XANTIA",
+ "description":"Tablero multimedia horizontal para Citroën Xantia",
+ "start_url":"./",
+ "display":"standalone",
+ "orientation":"landscape",
+ "background_color":"#090d12",
+ "theme_color":"#090d12",
+ "icons":[]
+}
