@@ -1,5 +1,5 @@
-const CACHE='xantia-digital-v2';
-const CORE=['./','./index.html','./manifest.webmanifest'];
+const CACHE='xantia-digital-v3';
+const CORE=['./','./index.html','./manifest.webmanifest','./voice/voices.json'];
 
 self.addEventListener('install',event=>{
  event.waitUntil(
