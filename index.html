@@ -49,6 +49,54 @@ button,input{font:inherit}button{border:1px solid #344451;background:#18232d;col
 #toast{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);background:#182832;border:1px solid #4b9fb2;border-radius:20px;padding:9px 16px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}#toast.show{opacity:1}
 @media(max-aspect-ratio:1/1){.topbar{height:8%}.main-grid{grid-template-columns:1fr 1.5fr 1fr}.panel{padding:8px}.bottom{height:18%}.action{font-size:8px}.speed{font-size:15vw}}
 @media(max-height:360px){#dashboard{padding:6px;gap:6px}.topbar{min-height:25px}.bottom{min-height:42px}.panel{padding:7px}.metric-block{padding-bottom:4px}.gps-state{margin-top:4px}}
+
+/* Ajustes responsive: mantiene el tablero horizontal y aprovecha el espacio disponible */
+html,body{min-width:0;min-height:0}
+#app{min-height:100svh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen{min-width:0;min-height:0}
+.topbar,.main-grid,.bottom{min-width:0}
+.panel{overflow:hidden}
+.action{padding:clamp(5px,1vw,12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (orientation:landscape) and (max-width:900px){
+ #dashboard{padding:clamp(6px,1vw,10px);gap:clamp(5px,1vw,9px)}
+ .main-grid{grid-template-columns:minmax(105px,.85fr) minmax(180px,1.4fr) minmax(105px,.85fr);gap:clamp(5px,1vw,9px)}
+ .panel{padding:clamp(7px,1vw,12px)}
+ .bottom{gap:6px}
+ .action{font-size:clamp(8px,1.15vw,11px);gap:4px}
+ .metric{font-size:clamp(17px,2.7vw,30px)}
+ .speed{font-size:clamp(58px,11vw,112px)}
+}
+@media (orientation:landscape) and (max-height:430px){
+ #dashboard{padding:5px;gap:5px}
+ .topbar{height:9%;min-height:25px;padding:0 5px}
+ .main-grid{gap:5px}
+ .panel{padding:6px;border-radius:10px}
+ .metric-block{padding:.12rem 0 .35rem}
+ .eyebrow{font-size:8px}
+ .metric{font-size:clamp(15px,2.5vw,25px)}
+ .speed{font-size:clamp(48px,10vh,82px)}
+ .gps-state{margin-top:5px}
+ .bottom{height:15%;min-height:38px;gap:4px}
+ .action{font-size:8px;border-radius:8px;padding:4px}
+}
+@media (orientation:landscape) and (max-width:560px){
+ .main-grid{grid-template-columns:minmax(82px,.75fr) minmax(145px,1.5fr) minmax(82px,.75fr)}
+ .panel{padding:5px}
+ .eyebrow{letter-spacing:.08em;font-size:7px}
+ .metric{font-size:clamp(13px,2.8vw,20px)}
+ .speed{font-size:clamp(44px,10vw,70px)}
+ .bottom{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+ .action{font-size:7px;letter-spacing:0;gap:2px}
+ .action .ico{font-size:1.1em}
+}
+@media (orientation:portrait){
+ body:after{content:"GIRÁ EL DISPOSITIVO";position:fixed;z-index:99;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#182633,#090d12 75%);color:var(--white);font-size:clamp(18px,5vw,28px);font-weight:700;letter-spacing:.16em}
+ body:before{content:"XANTIA DIGITAL · TABLERO HORIZONTAL";position:fixed;z-index:100;left:0;right:0;top:calc(50% + 34px);text-align:center;color:var(--cyan);font-size:10px;letter-spacing:.12em}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
