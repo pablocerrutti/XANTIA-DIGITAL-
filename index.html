@@ -118,14 +118,65 @@ html,body{min-width:0;min-height:0}
 
 
 .intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}.intro-overlay{position:absolute;z-index:2;bottom:3%;width:100%;text-align:center;background:linear-gradient(transparent,#000b);padding:18px}.intro-overlay .intro-sub{color:#d7eaff}#skipIntro{margin-top:8px}.hamburger{font-size:22px;padding:4px 12px;background:#17263a;border-color:#405c80}.center-panel{display:flex;flex-direction:column;gap:8px}.speed-gauge{width:min(100%,35vh);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(from 225deg,#ef782c,#f4c35e 25%,#318ff0 65%,#e42f42 82%,#17243b 82%);box-shadow:0 0 28px #3989ef44;padding:10px;position:relative}.speed-gauge:before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle,#263957,#080e19 75%)}.speed-gauge>*{z-index:1}.speed{font-size:clamp(56px,8vw,110px)}.odo-under{width:100%;padding:6px;border-top:1px solid #ffffff30}.odo-under .metric{font-size:clamp(22px,3vw,36px)}.trip-line{font-size:11px;color:#9cb3d0}.map-frame{width:100%;flex:1;min-height:80px;border-radius:12px;overflow:hidden;border:1px solid #3b4f70}.map-frame iframe{width:100%;height:100%;border:0}.tools-screen{display:none;position:absolute;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at top,#1a2d48,#080d16 75%);padding:18px}.tools-screen.open{display:block}.tools-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #ffffff25}.tools-content{width:min(900px,100%);margin:20px auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}.tools-card{background:#121e30;border:1px solid #344d70;border-radius:16px;padding:18px}.tools-card h2{margin-top:0}.tools-card p,.tools-card label{color:#9eb2cd;font-size:13px}.tools-card input{width:100%;padding:12px;background:#080e18;color:white;border:1px solid #3c5578;border-radius:9px;margin:8px 0}.tools-card a{display:block;padding:12px;margin:7px 0;background:#0a1422;border:1px solid #314866;border-radius:9px;color:#eaf4ff;text-decoration:none}.tools-card button{margin-top:8px}@media(max-height:440px) and (orientation:landscape){.speed-gauge{width:27vh}.speed{font-size:8vh}.map-frame{min-height:60px}}@media(max-width:600px){.tools-content{grid-template-columns:1fr}}
+
+/* XANTIA DIGITAL · interfaz cockpit renovada */
+#intro{isolation:isolate;background:#05080d}
+#intro .intro-video{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:contain;background:#030507;opacity:1}
+#intro .intro-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#03070be8 0%,#03070b65 38%,#03070b22 65%,#03070bc9 100%),linear-gradient(0deg,#03070bdc,transparent 45%,#03070b88)}
+#intro .intro-grid{z-index:1;opacity:.28;pointer-events:none}
+#intro .intro-content{z-index:3;width:min(94%,1200px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12px clamp(20px,5vh,56px);text-shadow:0 2px 18px #000}
+#intro .brand{font-size:clamp(11px,1.3vw,17px);letter-spacing:.42em}
+#intro .intro-title{font-size:clamp(28px,5vw,64px);letter-spacing:.22em;margin:.2em 0}
+#intro .intro-sub{font-size:clamp(9px,1vw,12px);letter-spacing:.24em;color:#d5e7f0}
+#intro .intro-progress{width:min(340px,55vw);height:3px;background:#ffffff26;margin:15px 0 12px;overflow:hidden}
+#intro .intro-progress span{display:block;width:0;height:100%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);transition:width .25s linear}
+#skipIntro{margin-top:16px;min-width:190px;border:1px solid #72d9ec;background:linear-gradient(135deg,#153a49,#101e2c);letter-spacing:.2em;font-weight:800;box-shadow:0 0 30px #37c8e533}
+#dashboard{gap:clamp(7px,1vw,14px);padding:clamp(8px,1.1vw,16px)}
+.topbar{height:8%;min-height:36px;border-bottom-color:#405363}
+.top-brand{letter-spacing:.24em}.top-brand span{color:#8de9f4}
+.status{gap:clamp(7px,1.3vw,20px)}
+.main-grid{grid-template-columns:minmax(145px,.92fr) minmax(260px,1.7fr) minmax(145px,.92fr);gap:clamp(8px,1vw,15px)}
+.panel{border-color:#344958;background:linear-gradient(145deg,#172532ed,#0b121bed);box-shadow:inset 0 1px #ffffff0b,0 14px 40px #0006;border-radius:16px}
+.metric-block{border-bottom-color:#344958;padding:.45rem 0 .9rem}
+.eyebrow{font-size:clamp(8px,.85vw,11px);letter-spacing:.2em;color:#9eb2c0}
+.metric{font-size:clamp(20px,2.6vw,37px);font-weight:550}
+.center-panel{justify-content:flex-start;gap:clamp(5px,.8vh,10px);padding:clamp(9px,1vw,16px)}
+.center-panel:before{display:none}
+.speed-label{font-size:clamp(9px,1vw,12px);letter-spacing:.28em}
+.speed-gauge{width:min(100%,min(34vh,310px));aspect-ratio:1;padding:9px;background:conic-gradient(from 225deg,#e3a34c 0deg,#e3a34c 35deg,#62cce3 100deg,#4d8fd1 190deg,#e0a04a 250deg,#d95752 285deg,#26394b 285deg);box-shadow:0 0 0 1px #91eaff44,0 0 38px #3c9fd133,inset 0 0 20px #0008;position:relative;flex:0 1 auto}
+.speed-gauge:before{inset:8px;background:radial-gradient(circle at 50% 40%,#1d3042 0,#0a111a 70%);border:1px solid #52708566;box-shadow:inset 0 0 35px #000b}
+.speed{font-size:clamp(58px,8vw,112px);font-weight:300;text-shadow:0 0 28px #67d7ed55}
+.speed-unit{color:#8de9f4;font-weight:700}
+.odo-under{width:100%;max-width:520px;padding:clamp(4px,.6vh,8px) 10px;border:1px solid #344958;border-radius:10px;background:#08111acc;flex:0 0 auto}
+.odo-under .metric{font-size:clamp(22px,2.7vw,36px);letter-spacing:.06em}
+.trip-line{color:#a8bbc9;letter-spacing:.12em}
+.map-frame{width:100%;flex:1 1 90px;min-height:72px;max-height:22vh;border-color:#3b6577;box-shadow:inset 0 0 20px #000}
+.gps-state{margin:0;color:#8de9f4;font-weight:700;letter-spacing:.18em}
+.status-value{font-size:clamp(12px,1.5vw,20px);letter-spacing:.05em;white-space:normal}
+.bottom{height:13%;min-height:48px;grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+.action{border-color:#344958;background:linear-gradient(145deg,#172532,#0d151e);font-weight:700;letter-spacing:.12em}
+.action .ico{color:#8de9f4}
+.hamburger{font-size:20px;border-radius:10px;border-color:#52788a;background:#122b37}
+@media(orientation:landscape) and (max-height:500px){
+ #dashboard{gap:5px;padding:5px}.topbar{height:8%;min-height:25px}.main-grid{gap:5px}.panel{padding:6px;border-radius:10px}.metric-block{padding:2px 0 5px}.speed-gauge{width:min(26vh,190px);padding:5px}.speed-gauge:before{inset:5px}.speed{font-size:clamp(42px,8vh,68px)}.odo-under{padding:2px 6px}.odo-under .metric{font-size:clamp(18px,3vh,25px)}.map-frame{min-height:45px;max-height:15vh}.bottom{height:13%;min-height:34px}.action{font-size:8px;padding:3px}}
+@media(orientation:landscape) and (max-width:600px){.main-grid{grid-template-columns:minmax(85px,.8fr) minmax(150px,1.55fr) minmax(85px,.8fr)}.side-panel .metric{font-size:clamp(14px,2.4vw,20px)}.center-panel{padding:5px}.speed-gauge{width:min(28vh,190px)}.map-frame{min-height:52px}}
 </style>
 </head>
 <body>
 <div id="app">
 <section id="intro" class="screen active">
- <div class="intro-grid"></div><div class="intro-content">
-  <div class="brand">CITROËN · DIGITAL COCKPIT</div><div class="intro-title">XANTIA DIGITAL</div><div class="intro-sub">TU VIAJE · TU TABLERO</div>
-  <video id="introVideo" class="intro-video" autoplay muted playsinline preload="auto"><source src="./Animación.mp4.MP4" type="video/mp4"></video><div class="intro-overlay"><div class="intro-sub">XANTIA DIGITAL · 1.8i 16V</div><button id="skipIntro">CONTINUAR</button></div>
+ <video id="introVideo" class="intro-video" muted playsinline preload="auto">
+  <source src="./Animación.mp4.MP4" type="video/mp4">
+ </video>
+ <div class="intro-shade"></div>
+ <div class="intro-grid"></div>
+ <div class="intro-content">
+  <div class="brand">CITROËN · DIGITAL COCKPIT</div>
+  <div class="intro-title">XANTIA DIGITAL</div>
+  <div class="intro-sub">SISTEMA DE A BORDO · 1.8i 16V</div>
+  <div class="intro-progress"><span id="introProgress"></span></div>
+  <div class="intro-sub" id="introHint">INICIALIZANDO SISTEMAS</div>
+  <button id="skipIntro">ACTIVAR SISTEMA</button>
  </div>
 </section>
 <section id="dashboard" class="screen">
@@ -139,10 +190,11 @@ html,body{min-width:0;min-height:0}
   <main class="panel center-panel">
    <div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge"><div class="speed" id="speed">0</div><div class="speed-unit">KM / H</div></div><div class="odo-under"><div class="eyebrow">ODÓMETRO TOTAL</div><div class="metric" id="odo">000000 <span class="unit">km</span></div><div class="trip-line">VIAJE <strong id="trip">0.0 km</strong></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div><div class="map-frame"><iframe id="wazeMap" title="Mapa en vivo Waze" src="https://embed.waze.com/es/iframe?zoom=13&lat=-34.9011&lon=-56.1645&pin=1"></iframe></div>
   </main>
-  <aside class="panel">
-   <div class="metric-block"><div class="eyebrow">Precisión GPS</div><div class="metric" id="accuracy">-- <span class="unit">m</span></div></div>
-   
-   <div class="metric-block"><div class="eyebrow">Estado</div><div class="metric" id="stateText" style="font-size:clamp(13px,1.7vw,22px)">En espera</div></div>
+  <aside class="panel side-panel">
+   <div class="metric-block"><div class="eyebrow">PRECISIÓN GPS</div><div class="metric" id="accuracy">-- <span class="unit">m</span></div></div>
+   <div class="metric-block"><div class="eyebrow">ESTADO DEL SISTEMA</div><div class="metric status-value" id="stateText">EN ESPERA</div></div>
+   <div class="metric-block"><div class="eyebrow">BATERÍA DEL EQUIPO</div><div class="metric" id="batterySide">--%</div></div>
+   <div class="metric-block"><div class="eyebrow">HORA LOCAL</div><div class="metric" id="clockSide">--:--</div></div>
   </aside>
  </div>
  <nav class="bottom">
@@ -173,7 +225,7 @@ function save(){localStorage.setItem(STORE,JSON.stringify(data))}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function fmt(n,d=0){return Number(n||0).toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function renderOdo(){$('odo').innerHTML=fmt((Number(data.baseKm)||0)+(Number(data.addedKm)||0),1)+' <span class="unit">km</span>'}
-function clock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'})}
+function clock(){const d=new Date(),t=d.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'});$('clock').textContent=t;if($('clockSide'))$('clockSide').textContent=t}
 setInterval(clock,1000);clock();renderOdo();
 function speakWelcome(){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('La voz no está disponible en este navegador');return}
@@ -189,7 +241,7 @@ function speakWelcome(){
  if(selectedVoice)msg.voice=selectedVoice;
  window.speechSynthesis.speak(msg);
 }
-let introFinished=false;async function finishIntro(){if(introFinished)return;introFinished=true;$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}setTimeout(()=>{$('dashboard').classList.remove('boot-sequence');speakWelcome()},900);if(data.baseKm===null){$('toolsInitialKm').value=data.baseKm??'';$('toolsScreen').classList.add('open');toast('Configurá el kilometraje inicial')}}$('introVideo').addEventListener('ended',finishIntro);$('introVideo').addEventListener('error',finishIntro);$('skipIntro').onclick=finishIntro;setTimeout(()=>{if($('intro').classList.contains('active'))finishIntro()},10000);$('menuButton').onclick=()=>$('toolsScreen').classList.add('open');$('backDashboard').onclick=()=>$('toolsScreen').classList.remove('open');
+let introFinished=false,introActivated=false;const introVideo=$('introVideo');function activateIntro(){if(introActivated)return;introActivated=true;introVideo.muted=true;introVideo.currentTime=0;introVideo.play().then(()=>{$('introHint').textContent='SECUENCIA DE ENCENDIDO'}).catch(()=>{$('introHint').textContent='ANIMACIÓN NO DISPONIBLE · CONTINUÁ'});$('skipIntro').textContent='ENTRAR AL TABLERO';}async function finishIntro(){if(introFinished)return;introFinished=true;$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}setTimeout(()=>{$('dashboard').classList.remove('boot-sequence')},1100);if(data.baseKm===null){$('toolsInitialKm').value=data.baseKm??'';$('toolsScreen').classList.add('open');toast('Configurá el kilometraje inicial')}if(introActivated)speakWelcome();else toast('Tocá ACTIVAR SISTEMA para habilitar el audio de bienvenida')}introVideo.addEventListener('timeupdate',()=>{if(introVideo.duration>0)$('introProgress').style.width=Math.min(100,introVideo.currentTime/introVideo.duration*100)+'%'});introVideo.addEventListener('ended',()=>{$('introHint').textContent='SISTEMAS LISTOS · CONFIRMÁ PARA CONTINUAR';$('skipIntro').textContent='ENTRAR AL TABLERO'});introVideo.addEventListener('error',()=>{$('introHint').textContent='VIDEO NO DISPONIBLE · CONTINUÁ';$('introProgress').style.width='100%'});$('skipIntro').onclick=()=>{if(!introActivated){activateIntro();return}finishIntro()};$('menuButton').onclick=()=>$('toolsScreen').classList.add('open');$('backDashboard').onclick=()=>$('toolsScreen').classList.remove('open');
 $('saveKilometer').onclick=()=>{const v=Number($('toolsInitialKm').value);if(!Number.isFinite(v)||v<0){toast('Ingresá un kilometraje válido');return}data.baseKm=v;save();renderOdo();$('toolsScreen').classList.remove('open');toast('Kilometraje inicial guardado')};
 function haversine(a,b){const R=6371000,p=Math.PI/180,dp=(b.lat-a.lat)*p,dl=(b.lon-a.lon)*p;const x=Math.sin(dp/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function startGps(){
@@ -216,7 +268,7 @@ function startGps(){
 }
 $('gpsButton').onclick=startGps;$('gpsSettingsButton').onclick=startGps;$('toolsInitialKm').value=data.baseKm??'';
 if(navigator.geolocation)setTimeout(()=>{if(watchId===null)startGps()},300);
-if(navigator.getBattery){navigator.getBattery().then(b=>{const update=()=>$('battery').textContent='BATERÍA '+Math.round(b.level*100)+'%';update();b.addEventListener('levelchange',update)})}
+if(navigator.getBattery){navigator.getBattery().then(b=>{const update=()=>{$('battery').textContent='BATERÍA '+Math.round(b.level*100)+'%';if($('batterySide'))$('batterySide').textContent=Math.round(b.level*100)+'%'};update();b.addEventListener('levelchange',update)})}
 if('serviceWorker'in navigator && location.protocol.startsWith('http')){
  let refreshing=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
