@@ -156,7 +156,7 @@ html,body{min-width:0;min-height:0}
 .bottom{height:13%;min-height:48px;grid-template-columns:repeat(4,minmax(0,1fr)) auto}
 .action{border-color:#344958;background:linear-gradient(145deg,#172532,#0d151e);font-weight:700;letter-spacing:.12em}
 .action .ico{color:#8de9f4}
-.hamburger{font-size:20px;border-radius:10px;border-color:#52788a;background:#122b37}
+.hamburger{font-size:20px;border-radius:10px;border-color:#52788a;background:#122b37}.record-stat{display:none}.record-stat.visible{display:block}.status-icon{display:inline-flex;align-items:center;gap:5px;color:#9ce7c0;font-size:clamp(15px,1.5vw,20px)}.status-icon.off{color:#e9b96d}.status-icon small{font-size:9px;letter-spacing:.1em;color:#a9bbc8}
 @media(orientation:landscape) and (max-height:500px){
  #dashboard{gap:5px;padding:5px}.topbar{height:8%;min-height:25px}.main-grid{gap:5px}.panel{padding:6px;border-radius:10px}.metric-block{padding:2px 0 5px}.speed-gauge{width:min(26vh,190px);padding:5px}.speed-gauge:before{inset:5px}.speed{font-size:clamp(42px,8vh,68px)}.odo-under{padding:2px 6px}.odo-under .metric{font-size:clamp(18px,3vh,25px)}.map-frame{min-height:45px;max-height:15vh}.bottom{height:13%;min-height:34px}.action{font-size:8px;padding:3px}}
 @media(orientation:landscape) and (max-width:600px){.main-grid{grid-template-columns:minmax(85px,.8fr) minmax(150px,1.55fr) minmax(85px,.8fr)}.side-panel .metric{font-size:clamp(14px,2.4vw,20px)}.center-panel{padding:5px}.speed-gauge{width:min(28vh,190px)}.map-frame{min-height:52px}}
@@ -180,33 +180,18 @@ html,body{min-width:0;min-height:0}
  </div>
 </section>
 <section id="dashboard" class="screen">
- <header class="topbar"><div class="top-brand">CITROËN <span>XANTIA</span></div><div class="status"><span id="clock">--:--</span><span id="gpsBadge">GPS BUSCANDO</span><span id="battery">BATERÍA --</span><button id="menuButton" class="hamburger" aria-label="Menú">☰</button></div></header>
+ <header class="topbar"><div class="top-brand">CITROËN <span>XANTIA</span></div><div class="status"><span id="clock">--:--</span><span id="gpsBadge" class="status-icon off" title="Estado del GPS" aria-label="GPS">◉<small>GPS</small></span><span id="battery" class="status-icon" title="Batería del dispositivo" aria-label="Batería">▰<small>--%</small></span><button id="menuButton" class="hamburger" aria-label="Menú">☰</button></div></header>
  <div class="main-grid">
-  <aside class="panel">
-   <div class="metric-block"><div class="eyebrow">VELOCIDAD MEDIA</div><div class="metric" id="avg">0 <span class="unit">km/h</span></div></div>
-   <div class="metric-block"><div class="eyebrow">TIEMPO DE VIAJE</div><div class="metric" id="elapsed">00:00</div></div>
-   
-  </aside>
+  <aside class="panel side-panel"><div class="metric-block record-stat" id="avgBlock"><div class="eyebrow">VELOCIDAD PROMEDIO</div><div class="metric" id="avg">0 <span class="unit">km/h</span></div></div><div class="metric-block record-stat" id="elapsedBlock"><div class="eyebrow">TIEMPO DE VIAJE</div><div class="metric" id="elapsed">00:00</div></div><div class="metric-block"><div class="eyebrow">ESTADO DEL SISTEMA</div><div class="metric status-value" id="stateText">EN ESPERA</div></div></aside>
   <main class="panel center-panel">
    <div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge"><div class="speed" id="speed">0</div><div class="speed-unit">KM / H</div></div><div class="odo-under"><div class="eyebrow">ODÓMETRO TOTAL</div><div class="metric" id="odo">000000 <span class="unit">km</span></div><div class="trip-line">VIAJE <strong id="trip">0.0 km</strong></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div><div class="map-frame"><iframe id="wazeMap" title="Mapa en vivo Waze" src="https://embed.waze.com/es/iframe?zoom=13&lat=-34.9011&lon=-56.1645&pin=1"></iframe></div>
   </main>
-  <aside class="panel side-panel">
-   <div class="metric-block"><div class="eyebrow">PRECISIÓN GPS</div><div class="metric" id="accuracy">-- <span class="unit">m</span></div></div>
-   <div class="metric-block"><div class="eyebrow">ESTADO DEL SISTEMA</div><div class="metric status-value" id="stateText">EN ESPERA</div></div>
-   <div class="metric-block"><div class="eyebrow">BATERÍA DEL EQUIPO</div><div class="metric" id="batterySide">--%</div></div>
-   <div class="metric-block"><div class="eyebrow">HORA LOCAL</div><div class="metric" id="clockSide">--:--</div></div>
-  </aside>
+  <aside class="panel side-panel"><div class="metric-block"><div class="eyebrow">PRECISIÓN GPS</div><div class="metric" id="accuracy">-- <span class="unit">m</span></div></div><div class="metric-block"><div class="eyebrow">HORA LOCAL</div><div class="metric" id="clockSide">--:--</div></div></aside>
  </div>
- <nav class="bottom">
-  <a class="action" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a>
-  <a class="action" href="https://maps.google.com" target="_blank" rel="noopener"><span class="ico">⌖</span> MAPS</a>
-  <a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> YOUTUBE MUSIC · BRAVE</a>
-  <button class="action" id="gpsButton"><span class="ico">◎</span> INICIAR GPS</button>
-  
- </nav>
+ <nav class="bottom"><a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> YOUTUBE MUSIC · BRAVE</a></nav>
 </section>
 </div>
-<section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>MENÚ · CONFIGURACIÓN</b></header><div class="tools-content"><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="toolsInitialKm">Kilometraje inicial (km)</label><input id="toolsInitialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveKilometer">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://www.waze.com/ul" target="_blank">Waze · Navegación</a><a href="https://maps.google.com" target="_blank">Google Maps</a><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
+<section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>MENÚ · CONFIGURACIÓN</b></header><div class="tools-content"><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="toolsInitialKm">Kilometraje inicial (km)</label><input id="toolsInitialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveKilometer">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://www.waze.com/ul" target="_blank">Waze · Navegación</a><a href="https://maps.google.com" target="_blank">Google Maps</a><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>Registros del viaje</h2><p>El tiempo de viaje y la velocidad promedio solo se muestran mientras este registro está activo.</p><button id="recordButton">INICIAR REGISTROS</button><p id="recordStatus">Registros desactivados.</p></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -220,7 +205,7 @@ document.querySelectorAll('[data-brave-music]').forEach(link=>link.addEventListe
 }));
 const STORE='xantia-digital-v1';
 let data=JSON.parse(localStorage.getItem(STORE)||'{"baseKm":null,"addedKm":0}');
-let watchId=null,lastPoint=null,tripMeters=0,speedSamples=[],startedAt=null,elapsedTimer=null;
+let watchId=null,lastPoint=null,tripMeters=0,speedSamples=[],startedAt=null,elapsedTimer=null,recordsActive=false;
 function save(){localStorage.setItem(STORE,JSON.stringify(data))}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function fmt(n,d=0){return Number(n||0).toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d})}
@@ -246,29 +231,27 @@ $('saveKilometer').onclick=()=>{const v=Number($('toolsInitialKm').value);if(!Nu
 function haversine(a,b){const R=6371000,p=Math.PI/180,dp=(b.lat-a.lat)*p,dl=(b.lon-a.lon)*p;const x=Math.sin(dp/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function startGps(){
  if(!('geolocation'in navigator)){toast('Este navegador no ofrece geolocalización');return}
- if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;$('gpsButton').innerHTML='<span class="ico">◎</span> INICIAR GPS';$('gpsBadge').textContent='GPS PAUSADO';$('gpsState').textContent='GPS EN PAUSA';$('stateText').textContent='En pausa';return}
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;$('gpsButton').innerHTML='<span class="ico">◎</span> INICIAR GPS';$("gpsBadge").classList.add("off");$("gpsBadge").innerHTML="◉<small>GPS</small>";$('gpsState').textContent='GPS EN PAUSA';$('stateText').textContent='En pausa';return}
  watchId=navigator.geolocation.watchPosition(pos=>{
   const c=pos.coords,now={lat:c.latitude,lon:c.longitude,time:pos.timestamp};
   $('accuracy').innerHTML=fmt(c.accuracy,0)+' <span class="unit">m</span>';const map=$('wazeMap');if(map&&(!map.dataset.updated||Date.now()-Number(map.dataset.updated)>60000)){map.dataset.updated=String(Date.now());map.src='https://embed.waze.com/es/iframe?zoom=15&lat='+c.latitude+'&lon='+c.longitude+'&pin=1'}
   if(c.accuracy>35){$('gpsState').textContent='SEÑAL DÉBIL · ESPERANDO MEJOR PRECISIÓN';return}
-  $('gpsBadge').textContent='GPS ACTIVO';$('gpsState').textContent='SEÑAL GPS ESTABLE';$('stateText').textContent='Conectado';
+  $("gpsBadge").classList.remove("off");$("gpsBadge").innerHTML="◉<small>GPS</small>";$('gpsState').textContent='SEÑAL GPS ESTABLE';$('stateText').textContent='Conectado';
   let kmh=Number.isFinite(c.speed)&&c.speed>=0?c.speed*3.6:0;
   if(lastPoint){const dt=(now.time-lastPoint.time)/1000,dist=haversine(lastPoint,now);if(dt>0&&dt<15&&dist<250&&dist>2){tripMeters+=dist;data.addedKm+=dist/1000;save();renderOdo();}}
   lastPoint=now;
   if(kmh>220)kmh=0;
   if(kmh<1)kmh=0;
   $('speed').textContent=Math.round(kmh);
-  if(kmh>2){speedSamples.push(kmh);if(speedSamples.length>100)speedSamples.shift()}
+  if(recordsActive&&kmh>2){speedSamples.push(kmh);if(speedSamples.length>100)speedSamples.shift()}
   $('trip').innerHTML=fmt(tripMeters/1000,1)+' <span class="unit">km</span>';
-  const avg=speedSamples.length?speedSamples.reduce((a,b)=>a+b,0)/speedSamples.length:0;
-  $('avg').innerHTML=fmt(avg,0)+' <span class="unit">km/h</span>';
-  if(!startedAt){startedAt=Date.now();elapsedTimer=setInterval(()=>{const s=Math.floor((Date.now()-startedAt)/1000);$('elapsed').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)}
+  if(recordsActive){const avg=speedSamples.length?speedSamples.reduce((a,b)=>a+b,0)/speedSamples.length:0;$("avg").innerHTML=fmt(avg,0)+' <span class="unit">km/h</span>'}
  },err=>{toast(err.code===1?'Permiso GPS denegado':'No se pudo obtener señal GPS');$('gpsState').textContent='ERROR DE GPS'}, {enableHighAccuracy:true,maximumAge:1000,timeout:15000});
- $('gpsButton').innerHTML='<span class="ico">Ⅱ</span> PAUSAR GPS';$('gpsBadge').textContent='BUSCANDO GPS';$('gpsState').textContent='BUSCANDO SEÑAL GPS';
+ $('gpsButton').innerHTML='<span class="ico">Ⅱ</span> PAUSAR GPS';$("gpsBadge").classList.add("off");$("gpsBadge").innerHTML="◉<small>GPS</small>";$('gpsState').textContent='BUSCANDO SEÑAL GPS';
 }
-$('gpsButton').onclick=startGps;$('gpsSettingsButton').onclick=startGps;$('toolsInitialKm').value=data.baseKm??'';
+$("gpsSettingsButton").onclick=startGps;$("recordButton").onclick=()=>{recordsActive=!recordsActive;if(recordsActive){startedAt=Date.now();speedSamples=[];clearInterval(elapsedTimer);elapsedTimer=setInterval(()=>{const sec=Math.floor((Date.now()-startedAt)/1000);$("elapsed").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")},1000);$("avgBlock").classList.add("visible");$("elapsedBlock").classList.add("visible");$("recordButton").textContent="DETENER REGISTROS";$("recordStatus").textContent="Registro de viaje activo."}else{clearInterval(elapsedTimer);elapsedTimer=null;$("recordButton").textContent="INICIAR REGISTROS";$("recordStatus").textContent="Registro detenido."}};$('toolsInitialKm').value=data.baseKm??'';
 if(navigator.geolocation)setTimeout(()=>{if(watchId===null)startGps()},300);
-if(navigator.getBattery){navigator.getBattery().then(b=>{const update=()=>{$('battery').textContent='BATERÍA '+Math.round(b.level*100)+'%';if($('batterySide'))$('batterySide').textContent=Math.round(b.level*100)+'%'};update();b.addEventListener('levelchange',update)})}
+if(navigator.getBattery){navigator.getBattery().then(b=>{const update=()=>{$("battery").innerHTML="▰<small>"+Math.round(b.level*100)+"%</small>";if($('batterySide'))$('batterySide').textContent=Math.round(b.level*100)+'%'};update();b.addEventListener('levelchange',update)})}
 if('serviceWorker'in navigator && location.protocol.startsWith('http')){
  let refreshing=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
