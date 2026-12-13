@@ -247,17 +247,41 @@ function clock(){const d=new Date(),t=d.toLocaleTimeString('es-UY',{hour:'2-digi
 setInterval(clock,1000);clock();renderOdo();
 function speakWelcome(){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('La voz no está disponible en este navegador');return}
- window.speechSynthesis.cancel();
+ const synth=window.speechSynthesis;
+ synth.cancel();
  const msg=new SpeechSynthesisUtterance('Hola Pablo. Todos los sistemas del vehículo revisados y listos para desplazarnos. Por favor, todos los ocupantes, colóquense el cinturón de seguridad.');
- msg.lang=voiceConfig.language||'es-UY';msg.rate=voiceConfig.rate??.88;msg.pitch=voiceConfig.pitch??.78;msg.volume=1;
- const voices=window.speechSynthesis.getVoices();
- const spanishVoices=voices.filter(v=>/^es(-|_)/i.test(v.lang));
- const maleHints=new RegExp((voiceConfig.preferredVoiceHints||['male','raul','jorge','david','enrique','diego','carlos']).join('|'),'i');
- const spanishMale=spanishVoices.find(v=>maleHints.test(v.name));
- const preferredLocales=voiceConfig.fallbackLanguages||['es-UY','es-AR','es-ES','es-MX'];const spanishPreferred=preferredLocales.map(lang=>spanishVoices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())).find(Boolean);
- const selectedVoice=spanishMale||spanishPreferred||spanishVoices[0];
- if(selectedVoice)msg.voice=selectedVoice;
- window.speechSynthesis.speak(msg);
+ const isApple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ msg.lang=voiceConfig.language||'es-UY';
+ msg.rate=isApple?(voiceConfig.iosRate??.96):(voiceConfig.rate??.88);
+ msg.pitch=isApple?(voiceConfig.iosPitch??1.02):(voiceConfig.pitch??.78);
+ msg.volume=1;
+ const chooseVoice=()=>{
+  const voices=synth.getVoices();
+  const spanish=voices.filter(v=>/^es([_-]|$)/i.test(v.lang));
+  if(!spanish.length)return null;
+  if(isApple){
+   const siriHints=voiceConfig.iosPreferredVoiceHints||['siri'];
+   const siriPattern=new RegExp(siriHints.join('|'),'i');
+   const siri=spanish.find(v=>siriPattern.test(v.name));
+   if(siri)return siri;
+   const preferredNames=['monica','paulina','helena','samantha','ava','lucia','sofia'];
+   const named=spanish.find(v=>new RegExp(preferredNames.join('|'),'i').test(v.name));
+   if(named)return named;
+  }else{
+   const hints=voiceConfig.preferredVoiceHints||['male','raul','jorge','david','enrique','diego','carlos'];
+   const match=spanish.find(v=>new RegExp(hints.join('|'),'i').test(v.name));
+   if(match)return match;
+  }
+  const locales=voiceConfig.fallbackLanguages||['es-UY','es-AR','es-ES','es-MX'];
+  return locales.map(lang=>spanish.find(v=>v.lang.toLowerCase()===lang.toLowerCase())).find(Boolean)||spanish[0];
+ };
+ const selected=chooseVoice();
+ if(selected)msg.voice=selected;
+ synth.speak(msg);
+ // En Safari las voces pueden aparecer unos instantes después de la primera consulta.
+ if(!selected&&synth.onvoiceschanged!==undefined){
+  synth.onvoiceschanged=()=>{const available=chooseVoice();if(available){synth.cancel();msg.voice=available;synth.speak(msg)}synth.onvoiceschanged=null};
+ }
 }
 let introFinished=false,voiceActivated=false;const introVideo=$('introVideo');
 function finishIntro(){if(introFinished)return;introFinished=true;$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}setTimeout(()=>$('dashboard').classList.remove('boot-sequence'),1100);if(data.baseKm===null){$('toolsInitialKm').value=data.baseKm??'';$('toolsScreen').classList.add('open');toast('Configurá el kilometraje inicial')}}
