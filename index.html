@@ -401,7 +401,7 @@ body{background:#080d12;color:#f4f7f9}
 .trip-line{color:#9eb5c3;font-size:11px;letter-spacing:.12em}
 .trip-line strong{color:#eaf8fc}
 .gps-state{font-size:clamp(8px,.8vw,10px);font-weight:850;letter-spacing:.17em;color:#83e7bc;margin:0}
-.map-column{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px}
+.map-column{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px}
 .map-heading{display:flex;align-items:center;justify-content:space-between;padding:2px 4px}
 .map-live{color:#83e7bc;font-size:9px;letter-spacing:.1em}
 .map-frame{flex:1;min-height:100px;max-height:none;width:100%;border:1px solid #426276;border-radius:15px;overflow:hidden;background:#0a131b;box-shadow:0 0 22px #0008}
@@ -565,7 +565,7 @@ introVideo.addEventListener('loadeddata',()=>{if(!introFinished&&introVideo.paus
 introVideo.addEventListener('canplay',()=>{if(!introFinished&&introVideo.paused)playIntroVideo()});
 introVideo.addEventListener('timeupdate',()=>{if(introVideo.duration>0)$('introProgress').style.width=Math.min(100,introVideo.currentTime/introVideo.duration*100)+'%'});
 introVideo.addEventListener('error',()=>{$('introHint').textContent='ANIMACIÓN NO DISPONIBLE';});
-function unlockWelcomeAudio(){if(introFinished||!welcomeAudio.paused||welcomeAudio.ended)return;const retry=welcomeAudio.play();if(retry&&typeof retry.catch==='function')retry.catch(()=>{});}
+function unlockWelcomeAudio(){if(!introFinished&&introVideo.paused)playIntroVideo();if(introFinished||!welcomeAudio.paused||welcomeAudio.ended)return;const retry=welcomeAudio.play();if(retry&&typeof retry.catch==='function')retry.catch(()=>{});}
 ['pointerdown','touchstart','keydown'].forEach(type=>window.addEventListener(type,unlockWelcomeAudio,{passive:true}));
 welcomeAudio.addEventListener('ended',()=>{ $('introHint').textContent='SISTEMAS LISTOS';finishIntro();});
 welcomeAudio.addEventListener('error',()=>{ $('introHint').textContent='AUDIO NO DISPONIBLE';setTimeout(finishIntro,1800);});
@@ -624,9 +624,11 @@ function maneuverText(m){const t=m.type||'',mod=m.modifier||'';if(t==='arrive')r
 function advanceNavigationStep(p){
  if(!routeSteps.length)return;
  let step=routeSteps[Math.min(routeStepIndex,routeSteps.length-1)],loc=step.maneuver&&step.maneuver.location;
- if(loc){const d=haversine({lat:p.lat,lon:p.lon},{lat:loc[1],lon:loc[0]});if(d<42&&routeStepIndex<routeSteps.length-1){routeStepIndex++;step=routeSteps[routeStepIndex];if(lastSpokenStep!==routeStepIndex){lastSpokenStep=routeStepIndex;announceTurn(maneuverText(step.maneuver));}}}
- const next=routeSteps[Math.min(routeStepIndex+1,routeSteps.length-1)],distance=next?Math.max(0,Math.round(haversine({lat:p.lat,lon:p.lon},{lat:next.maneuver.location[1],lon:next.maneuver.location[0]}))):0;
- $('navManeuver').textContent=maneuverText(next?next.maneuver:step.maneuver).toUpperCase();$('navDistance').textContent=distance>999?(distance/1000).toFixed(1)+' km':distance+' m';
+ let distance=loc?Math.max(0,Math.round(haversine({lat:p.lat,lon:p.lon},{lat:loc[1],lon:loc[0]}))):0;
+ if(routeStepIndex===0&&step.maneuver.type==='depart'&&distance<45&&routeSteps.length>1){routeStepIndex=1;step=routeSteps[routeStepIndex];loc=step.maneuver&&step.maneuver.location;distance=loc?Math.max(0,Math.round(haversine({lat:p.lat,lon:p.lon},{lat:loc[1],lon:loc[0]}))):0;}
+ if(distance<38&&routeStepIndex<routeSteps.length-1){routeStepIndex++;step=routeSteps[routeStepIndex];loc=step.maneuver&&step.maneuver.location;distance=loc?Math.max(0,Math.round(haversine({lat:p.lat,lon:p.lon},{lat:loc[1],lon:loc[0]}))):0;}
+ if(distance<=350&&lastSpokenStep!==routeStepIndex){lastSpokenStep=routeStepIndex;announceTurn(maneuverText(step.maneuver));}
+ $('navManeuver').textContent=maneuverText(step.maneuver).toUpperCase();$('navDistance').textContent=distance>999?(distance/1000).toFixed(1)+' km':distance+' m';
 }
 async function searchDestination(){
  const q=$('destinationInput').value.trim();if(q.length<3){toast('Escribí un destino más completo');return}
