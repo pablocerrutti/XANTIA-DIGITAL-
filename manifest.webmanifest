@@ -1,11 +1,12 @@
 {
  "name":"XANTIA DIGITAL",
  "short_name":"XANTIA",
- "description":"Tablero multimedia horizontal para Citroën Xantia",
+ "description":"Tablero deportivo y navegador GPS integrado para Citroën Xantia",
+ "display_override":["standalone"],
  "start_url":"./",
  "display":"standalone",
  "orientation":"landscape",
  "background_color":"#090d12",
  "theme_color":"#090d12",
- "icons":[]
+ "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
 }
