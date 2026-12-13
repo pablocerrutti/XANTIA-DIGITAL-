@@ -148,7 +148,7 @@ html,body{min-width:0;min-height:0}
  <nav class="bottom">
   <a class="action" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a>
   <a class="action" href="https://maps.google.com" target="_blank" rel="noopener"><span class="ico">⌖</span> MAPS</a>
-  <a class="action" href="https://music.youtube.com" target="_blank" rel="noopener"><span class="ico">♫</span> YOUTUBE MUSIC</a>
+  <a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> YOUTUBE MUSIC · BRAVE</a>
   <button class="action" id="gpsButton"><span class="ico">◎</span> INICIAR GPS</button>
   
  </nav>
@@ -160,10 +160,18 @@ html,body{min-width:0;min-height:0}
  <p id="settingsNote">Los datos quedan guardados localmente en este dispositivo.</p>
  <div class="settings-actions"><button id="cancelSettings">CANCELAR</button><button id="saveSettings">GUARDAR</button></div></div>
 </div>
-<section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>MENÚ · CONFIGURACIÓN</b></header><div class="tools-content"><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="initialKm">Kilometraje inicial (km)</label><input id="initialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveSettings">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://www.waze.com/ul" target="_blank">Waze · Navegación</a><a href="https://maps.google.com" target="_blank">Google Maps</a><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" target="_blank">YouTube Music</a></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
+<section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>MENÚ · CONFIGURACIÓN</b></header><div class="tools-content"><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="initialKm">Kilometraje inicial (km)</label><input id="initialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveSettings">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://www.waze.com/ul" target="_blank">Waze · Navegación</a><a href="https://maps.google.com" target="_blank">Google Maps</a><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
+// Abre YouTube Music en Brave en Android; en otros dispositivos usa el navegador predeterminado.
+document.querySelectorAll('[data-brave-music]').forEach(link=>link.addEventListener('click',event=>{
+ if(/Android/i.test(navigator.userAgent)){
+  event.preventDefault();
+  const fallback=encodeURIComponent('https://music.youtube.com/');
+  window.location.href='intent://music.youtube.com/#Intent;scheme=https;package=com.brave.browser;S.browser_fallback_url='+fallback+';end';
+ }
+}));
 const STORE='xantia-digital-v1';
 let data=JSON.parse(localStorage.getItem(STORE)||'{"baseKm":null,"addedKm":0}');
 let watchId=null,lastPoint=null,tripMeters=0,speedSamples=[],startedAt=null,elapsedTimer=null;
