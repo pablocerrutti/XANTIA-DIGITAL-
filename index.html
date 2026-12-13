@@ -258,6 +258,37 @@ body{background:#030912}
  .speed-gauge:after{inset:2px}
 }
 
+
+/* Mapa Waze integrado al lateral del velocímetro dentro del panel principal */
+.center-panel{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.15fr) minmax(105px,.85fr);
+ grid-template-rows:auto minmax(0,1fr) auto auto;
+ align-items:center;
+ justify-items:center;
+ column-gap:clamp(7px,1vw,14px);
+ row-gap:clamp(4px,.7vh,8px);
+}
+.center-panel .speed-label{grid-column:1/-1;grid-row:1;align-self:center}
+.center-panel .speed-gauge{grid-column:1;grid-row:2;width:min(100%,min(32vh,285px));}
+.center-panel .odo-under{grid-column:1;grid-row:3;width:100%;max-width:none}
+.center-panel .gps-state{grid-column:1;grid-row:4;align-self:center}
+.center-panel .map-frame{grid-column:2;grid-row:2/5;width:100%;height:100%;min-height:0;max-height:none;align-self:stretch;border-radius:6px}
+.center-panel .map-frame iframe{display:block;width:100%;height:100%;min-height:0}
+@media (orientation:landscape) and (max-height:500px){
+ .center-panel{grid-template-columns:minmax(0,1.1fr) minmax(95px,.9fr);row-gap:3px;padding:5px}
+ .center-panel .speed-gauge{width:min(100%,min(27vh,205px))}
+ .center-panel .odo-under{padding:2px 5px}
+ .center-panel .odo-under .metric{font-size:clamp(16px,2.6vh,24px)}
+ .center-panel .map-frame{min-height:0;max-height:none}
+}
+@media (orientation:landscape) and (max-width:600px){
+ .center-panel{grid-template-columns:minmax(0,1fr) minmax(85px,.82fr);column-gap:5px;padding:5px}
+ .center-panel .speed-gauge{width:min(100%,min(26vh,175px))}
+ .center-panel .odo-under .metric{font-size:clamp(16px,2.5vw,24px)}
+ .center-panel .map-frame{min-height:0}
+}
+
 </style>
 </head>
 <body>
