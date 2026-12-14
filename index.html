@@ -628,6 +628,47 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 .destination-dialog .destination-results button{display:block;width:100%;min-height:48px;text-align:left;white-space:normal;line-height:1.4;padding:12px 14px;margin:0;border:1px solid #294c60;border-radius:10px;background:#102638;color:#eaf8fc;font-size:clamp(13px,1.3vw,15px)}
 .destination-dialog .destination-results button:not(:disabled):active{background:#1a4054;border-color:#8cecff}
 @media(max-width:520px){.destination-dialog{width:94vw;padding:16px;border-radius:16px}.destination-dialog .nav-search{flex-direction:column}.destination-dialog .nav-search button{min-height:44px}.destination-dialog .destination-results{max-height:38dvh}}
+
+/* XANTIA cockpit: mapa extendido detrás del velocímetro y métricas unificadas */
+@media (orientation:landscape){
+ .center-panel{position:relative!important;display:block!important;overflow:hidden;isolation:isolate;min-width:0}
+ .center-panel .map-column{position:absolute!important;z-index:0;top:0;right:0;bottom:0;width:72%;min-width:0;padding:0 0 0 0;gap:8px;opacity:1}
+ .center-panel .map-heading{padding:3px 8px 0 0;min-height:18px}
+ .center-panel .map-frame{position:absolute;top:28px;right:0;bottom:54px;left:0;width:auto;height:auto;min-height:0;max-height:none;border-radius:18px;border:1px solid #6bcde044;box-shadow:inset 0 0 35px #02091099,0 0 25px #0008}
+ .center-panel .map-frame:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#08131d66 0%,transparent 28%,transparent 100%),linear-gradient(0deg,#07111d55,transparent 30%)}
+ .center-panel .map-column .nav-guidance,.center-panel .map-column .map-foot{position:relative;z-index:2;margin-left:auto;width:min(76%,430px);background:#081722d9;backdrop-filter:blur(9px);border-color:#4b829466}
+ .center-panel .map-column .nav-guidance{margin-top:auto}
+ .center-panel .map-column .map-foot{padding:3px 8px;border-radius:8px}
+ .center-panel .cockpit-readout{position:relative;z-index:3;width:58%;height:100%;display:flex;align-items:flex-start;justify-content:center;padding:0;gap:clamp(5px,1vh,12px);pointer-events:none}
+ .center-panel .speed-label{width:100%;text-align:left;padding-left:clamp(4px,1vw,14px);text-shadow:0 2px 10px #000}
+ .center-panel .speed-gauge{width:min(100%,min(57vh,390px));max-height:76%;pointer-events:none}
+ .center-panel .odo-under{position:absolute;z-index:5;right:12px;bottom:12px;width:min(42%,430px);max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);align-items:center;gap:clamp(8px,1.2vw,18px);padding:clamp(9px,1.1vw,15px);border:1px solid #79d9ed77;border-radius:14px;background:linear-gradient(120deg,#07131de8,#102638e8);backdrop-filter:blur(12px);box-shadow:0 8px 28px #0008,inset 0 1px #ffffff18}
+ .center-panel .odo-stat{min-width:0}
+ .center-panel .odo-stat .eyebrow{font-size:clamp(7px,.72vw,9px);letter-spacing:.1em;line-height:1.35;white-space:normal}
+ .center-panel .odo-stat .metric{font-size:clamp(17px,2.2vw,29px);line-height:1.15;white-space:nowrap}
+ .center-panel .odo-divider{width:1px;height:34px;background:linear-gradient(transparent,#80dced,transparent)}
+ .center-panel .gps-state{position:absolute;z-index:4;left:clamp(4px,1vw,14px);bottom:10px;width:54%;text-shadow:0 2px 8px #000}
+ .center-panel .destination-launcher{z-index:4;top:clamp(36px,5vh,54px);right:14px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .center-panel .map-column{width:74%}
+ .center-panel .cockpit-readout{width:59%;gap:4px}
+ .center-panel .speed-gauge{width:min(100%,min(51vh,255px));max-height:72%}
+ .center-panel .odo-under{right:8px;bottom:8px;width:min(45%,390px);padding:6px 9px}
+ .center-panel .odo-stat .metric{font-size:clamp(14px,2.5vh,21px)}
+ .center-panel .map-frame{bottom:43px;top:24px}
+ .center-panel .map-column .nav-guidance{min-height:29px}
+ .center-panel .destination-launcher{top:31px;right:8px}
+}
+@media (orientation:landscape) and (max-width:700px){
+ .center-panel .map-column{width:76%}
+ .center-panel .cockpit-readout{width:62%}
+ .center-panel .speed-gauge{width:min(100%,min(48vh,220px))}
+ .center-panel .odo-under{width:min(48%,350px);right:7px;bottom:7px;gap:6px;padding:7px}
+ .center-panel .odo-stat .eyebrow{font-size:7px}
+ .center-panel .odo-stat .metric{font-size:clamp(13px,2.3vw,20px)}
+ .center-panel .destination-launcher{right:7px}
+}
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -653,7 +694,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  <div class="main-grid">
   
   <main class="panel center-panel">
-   <div class="cockpit-readout"><div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="gauge-caption">GPS SPEED</div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="odo-under"><div class="eyebrow">ODÓMETRO TOTAL</div><div class="metric" id="odo">000000 <span class="unit">km</span></div><div class="trip-line">VIAJE <strong id="trip">0.0 km</strong></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
+   <div class="cockpit-readout"><div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="gauge-caption">GPS SPEED</div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="odo-under"><div class="odo-stat"><div class="eyebrow">KILOMETRAJE DEL VEHÍCULO</div><div class="metric" id="odo">000000 <span class="unit">km</span></div></div><div class="odo-divider"></div><div class="odo-stat"><div class="eyebrow">VIAJE ACTUAL</div><div class="metric" id="trip">0.0 <span class="unit">km</span></div></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
    <button class="destination-launcher" id="openDestinationSearch" type="button" aria-label="Buscar destino">⌕ <span>BUSCAR DESTINO</span></button>
    <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div>
    <div class="nav-guidance"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong></div>
