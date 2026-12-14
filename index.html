@@ -958,6 +958,38 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .odo-under{width:min(88%,560px)!important}
 }
 
+
+/* Ajuste fino solicitado: esfera algo menor y más próxima al margen izquierdo */
+@media(orientation:landscape){
+ #dashboard .cockpit-readout{
+  align-items:flex-start!important;
+  padding-left:clamp(4px,.8vw,12px)!important;
+ }
+ #dashboard .speed-gauge{
+  width:min(50vw,64vh,650px)!important;
+  max-width:100%!important;
+  max-height:64vh!important;
+  flex:0 1 auto!important;
+  transform:translateX(-2%)!important;
+ }
+ #dashboard .odo-under,
+ #dashboard .gps-state{align-self:center!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .cockpit-readout{padding-left:4px!important}
+ #dashboard .speed-gauge{
+  width:min(51vw,61vh,450px)!important;
+  max-height:61vh!important;
+ }
+}
+@media(orientation:landscape) and (max-width:700px){
+ #dashboard .cockpit-readout{width:59%!important}
+ #dashboard .speed-gauge{
+  width:min(50vw,62vh,360px)!important;
+  max-height:62vh!important;
+ }
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
