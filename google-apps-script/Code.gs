@@ -47,10 +47,15 @@ function setup() {
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.action !== 'read' || !validKey_(p.key)) {
-    return output_({ ok: false, error: 'No autorizado' }, p.callback);
-  }
+  if (!validKey_(p.key)) return output_({ ok: false, error: 'No autorizado' }, p.callback);
   const ss = openSheet_();
+  if (p.action === 'trip-check') {
+    const trips = ss.getSheetByName(TRIPS_TAB);
+    const lastRow = trips ? trips.getLastRow() : 0;
+    const found = Boolean(trips && lastRow > 1 && trips.getRange(2, 1, lastRow - 1, 1).createTextFinder(String(p.tripId || '')).matchEntireCell(true).findNext());
+    return output_({ ok: true, saved: found }, p.callback);
+  }
+  if (p.action !== 'read') return output_({ ok: false, error: 'Acción no válida' }, p.callback);
   const sheet = ss.getSheetByName(CURRENT_TAB);
   const row = sheet.getLastRow() >= 2 ? sheet.getRange(2, 1, 1, 3).getValues()[0] : [0, new Date(), ''];
   return output_({
