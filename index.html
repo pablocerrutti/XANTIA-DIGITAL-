@@ -1490,12 +1490,22 @@ function updateSpeedGauge(value){
 }
 let navigationMap=null,vehicleMarker=null,routeLayerAdded=false,currentPosition=null,destination=null,routeSteps=[],routeStepIndex=0,routeLine=null,lastSpokenStep=-1,map3D=true,routeAlternatives=[],selectedRouteIndex=0,navigationStarted=false;
 const routeProfile='driving';
+function updateMapNetworkStatus(){
+ const label=$('mapLive');if(!label)return;
+ if(!navigator.onLine){label.textContent='● SIN INTERNET · INTENTANDO USAR CACHÉ';return}
+ label.textContent=navigationMap&&navigationMap.loaded()?'● MAPBOX · CONEXIÓN ACTIVA':'● MAPBOX · CONSULTANDO MAPAS';
+}
+window.addEventListener('online',()=>{
+ updateMapNetworkStatus();
+ if(navigationMap){navigationMap.resize();navigationMap.triggerRepaint();}
+});
+window.addEventListener('offline',updateMapNetworkStatus);
 function initNavigationMap(){
  if(navigationMap||!$('navigationMap'))return;
  if(!mapboxToken){const status=$('mapboxStatus');if(status)status.textContent='FALTA CONFIGURAR EL TOKEN PÚBLICO';$('mapLive').textContent='CONFIGURAR MAPBOX EN AJUSTES';return}
  if(!window.mapboxgl){toast('No se pudo cargar Mapbox GL JS');return}
  mapboxgl.accessToken=mapboxToken;
- navigationMap=new mapboxgl.Map({container:'navigationMap',style:'mapbox://styles/mapbox/dark-v11',center:[-56.1645,-34.9011],zoom:12,pitch:map3D?52:0,bearing:0,attributionControl:true,dragRotate:true,touchPitch:true,antialias:true});
+ navigationMap=new mapboxgl.Map({container:'navigationMap',style:'mapbox://styles/mapbox/dark-v11',center:[-56.1645,-34.9011],zoom:12,pitch:map3D?52:0,bearing:0,attributionControl:true,dragRotate:true,touchPitch:true,antialias:true,refreshExpiredTiles:true});
  navigationMap.on('load',()=>{
   navigationMap.addSource('xantia-route',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   navigationMap.addSource('xantia-route-options',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -1507,9 +1517,10 @@ function initNavigationMap(){
   if(currentPosition)updateNavigationPosition(currentPosition);
   if(routeAlternatives.length)drawRouteAlternatives();
   if(navigationStarted&&routeLine){const active=navigationMap.getSource('xantia-route');if(active)active.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:routeLine,properties:{}}]});}
-  $('mapLive').textContent='● MAPBOX · GPS EN VIVO';
+  $('mapLive').textContent=navigator.onLine?'● MAPBOX · MAPA CARGADO':'● SIN INTERNET · MAPA DISPONIBLE EN CACHÉ';
  });
- navigationMap.on('error',event=>{if(event.error)console.warn('Mapbox:',event.error.message)});
+ navigationMap.on('idle',()=>{if(navigator.onLine)$('mapLive').textContent='● MAPBOX · MAPA CARGADO'});
+ navigationMap.on('error',event=>{if(!navigator.onLine)$('mapLive').textContent='● SIN INTERNET · MAPA EN CACHÉ SI ESTÁ DISPONIBLE';else $('mapLive').textContent='● MAPBOX · ERROR DE CARGA';if(event.error)console.warn('Mapbox:',event.error.message)});
 }
 function setMapPosition(lat,lon,heading){
  if(!navigationMap||!navigationMap.isStyleLoaded())return;
@@ -1563,11 +1574,11 @@ async function searchDestination(){
  $('destinationResults').hidden=false;$('destinationResults').innerHTML='<button type="button" disabled>BUSCANDO DESTINOS…</button>';
  try{
   const proximity=currentPosition?'&proximity='+currentPosition.lon+','+currentPosition.lat:'&proximity=-56.1645,-34.9011';
-  const url='https://api.mapbox.com/search/geocode/v6/forward?q='+encodeURIComponent(q)+'&country=UY&language=es&limit=6'+proximity+'&access_token='+encodeURIComponent(mapboxToken);
+  const url='https://api.mapbox.com/search/geocode/v6/forward?q='+encodeURIComponent(q)+'&country=UY%2CAR%2CBR&language=es&limit=6'+proximity+'&access_token='+encodeURIComponent(mapboxToken);
   const r=await fetch(url);if(!r.ok)throw new Error('geocoder '+r.status);const j=await r.json();const features=j.features||[];$('destinationResults').innerHTML='';
-  if(!features.length){$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados en Uruguay</button>';return}
+  if(!features.length){$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados en Uruguay, Argentina o Brasil</button>';return}
   features.forEach(feature=>{const props=feature.properties||{},coords=feature.geometry?.coordinates||[],label=props.full_address||[props.name,props.place_formatted].filter(Boolean).join(', ');if(coords.length<2)return;const b=document.createElement('button');b.type='button';b.textContent=label||'Ubicación seleccionada';b.onclick=()=>{destination={lon:coords[0],lat:coords[1],label:label||q};$('destinationInput').value=destination.label;$('destinationResults').hidden=true;closeDestinationModal();const waze=$('wazeLink');if(waze)waze.href='https://waze.com/ul?ll='+coords[1]+','+coords[0]+'&navigate=yes';calculateRoute()};$('destinationResults').appendChild(b)});
-  if(!$('destinationResults').children.length)$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados en Uruguay</button>';
+  if(!$('destinationResults').children.length)$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados en Uruguay, Argentina o Brasil</button>';
  }catch(e){$('destinationResults').innerHTML='<button type="button" disabled>Error de búsqueda Mapbox. Revisá el token y la conexión.</button>';console.warn('Mapbox Geocoding:',e)}
 }
 function clearRoute(showMessage=true){
