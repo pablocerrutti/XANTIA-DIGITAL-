@@ -1527,7 +1527,7 @@ function setMapPosition(lat,lon,heading){
  if(vehicleMarker){vehicleMarker.setLngLat([lon,lat]);if(Number.isFinite(heading)&&heading>=0)vehicleMarker.setRotation(heading);}
  if(mapFollow){
   const mapWidth=navigationMap.getContainer().clientWidth||0;
-  const horizontalOffset=Math.round(mapWidth*.16);
+  const horizontalOffset=Math.round(mapWidth*.24);
   navigationMap.easeTo({center:[lon,lat],offset:[horizontalOffset,0],zoom:16.5,pitch:map3D?55:0,bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:450});
  }
 }
@@ -1626,20 +1626,23 @@ function renderRouteOptions(){
  });
  $('startJourney').disabled=!routeAlternatives.length;
 }
-function drawRouteAlternatives(){
+function drawRouteAlternatives(fitWholeRoute=false){
  const source=navigationMap?.getSource('xantia-route-options');if(!source)return;
  source.setData({type:'FeatureCollection',features:routeAlternatives.map((route,index)=>({type:'Feature',geometry:route.geometry,properties:{color:index===selectedRouteIndex?'#79efff':'#879eaf',width:index===selectedRouteIndex?8:5,opacity:index===selectedRouteIndex ? 0.98 : 0.58}}))});
- const bounds=new mapboxgl.LngLatBounds();
- routeAlternatives.forEach(route=>(route.geometry?.coordinates||[]).forEach(coord=>bounds.extend(coord)));
- if(navigationMap&&routeAlternatives.length)navigationMap.fitBounds(bounds,{padding:{top:35,bottom:35,left:35,right:Math.max(300,Math.round(navigationMap.getContainer().clientWidth*.48))},duration:850,pitch:map3D?35:0});
+ if(fitWholeRoute&&navigationMap&&routeAlternatives.length){
+  const bounds=new mapboxgl.LngLatBounds();
+  routeAlternatives.forEach(route=>(route.geometry?.coordinates||[]).forEach(coord=>bounds.extend(coord)));
+  navigationMap.fitBounds(bounds,{padding:{top:42,bottom:42,left:42,right:Math.max(300,Math.round(navigationMap.getContainer().clientWidth*.48))},duration:850,maxZoom:14,pitch:0});
+ }
 }
 function selectRouteAlternative(index){
  if(!routeAlternatives[index])return;
- selectedRouteIndex=index;renderRouteOptions();drawRouteAlternatives();
+ selectedRouteIndex=index;renderRouteOptions();drawRouteAlternatives(false);
 }
 function startSelectedJourney(){
  const route=routeAlternatives[selectedRouteIndex];if(!route)return;
- navigationStarted=true;routeSteps=(route.legs||[]).flatMap(leg=>leg.steps||[]);routeStepIndex=0;lastSpokenStep=-1;routeLine=route.geometry;
+ navigationStarted=true;mapFollow=true;if(currentPosition&&navigationMap?.isStyleLoaded())setMapPosition(currentPosition.lat,currentPosition.lon,currentPosition.heading);
+ routeSteps=(route.legs||[]).flatMap(leg=>leg.steps||[]);routeStepIndex=0;lastSpokenStep=-1;routeLine=route.geometry;
  const preview=navigationMap?.getSource('xantia-route-options');if(preview)preview.setData({type:'FeatureCollection',features:[]});
  const active=navigationMap?.getSource('xantia-route');if(active)active.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:route.geometry,properties:{}}]});
  $('routePicker').hidden=true;
@@ -1657,6 +1660,7 @@ async function calculateRoute(){
  if(!currentPosition){toast('Esperando una posición GPS válida');return}
  if(!destination)return;
  if(!mapboxToken){toast('Configurá primero el token público de Mapbox');return}
+ mapFollow=false;
  const picker=$('routePicker');picker.hidden=false;
  $('routePickerTitle').textContent='CALCULANDO RECORRIDOS…';$('routePickerCount').textContent='Buscando todas las alternativas disponibles';
  $('routeOptions').innerHTML='<div class="route-option"><span class="route-radio">…</span><span class="route-info"><span class="route-name">CALCULANDO</span><span class="route-summary">Consultando Mapbox Directions</span></span></div>';
@@ -1673,7 +1677,7 @@ async function calculateRoute(){
   if(!routeAlternatives.length)throw new Error('no route geometry');
   selectedRouteIndex=0;
   $('routePickerTitle').textContent='ELEGÍ TU RECORRIDO';
-  renderRouteOptions();drawRouteAlternatives();
+  renderRouteOptions();drawRouteAlternatives(true);
   const waze=$('wazeLink');if(waze)waze.href='https://waze.com/ul?ll='+destination.lat+','+destination.lon+'&navigate=yes';
   toast(routeAlternatives.length===1?'Se encontró una ruta disponible':'Se encontraron '+routeAlternatives.length+' alternativas');
  }catch(error){
