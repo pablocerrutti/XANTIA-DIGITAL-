@@ -12,6 +12,7 @@ const PROP_API_KEY = 'XANTIA_API_KEY';
 const CURRENT_TAB = 'Odometro';
 const HISTORY_TAB = 'Historial';
 const TRIPS_TAB = 'Viajes';
+const CONFIG_TAB = 'Configuracion';
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
@@ -36,6 +37,9 @@ function setup() {
   let trips = ss.getSheetByName(TRIPS_TAB);
   if (!trips) trips = ss.insertSheet(TRIPS_TAB);
   if (trips.getLastRow() === 0) trips.appendRow(['ID del viaje', 'Inicio', 'Fin', 'Distancia (km)', 'Duración (seg)', 'Velocidad media (km/h)', 'Dispositivo']);
+  let config = ss.getSheetByName(CONFIG_TAB);
+  if (!config) config = ss.insertSheet(CONFIG_TAB);
+  if (config.getLastRow() === 0) config.appendRow(['Clave de configuración', 'Valor', 'Última actualización', 'Dispositivo']);
   let key = props.getProperty(PROP_API_KEY);
   if (!key) {
     key = Utilities.getUuid() + '-' + Utilities.getUuid();
@@ -49,6 +53,18 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (!validKey_(p.key)) return output_({ ok: false, error: 'No autorizado' }, p.callback);
   const ss = openSheet_();
+  if (p.action === 'config-read') {
+    const config = ss.getSheetByName(CONFIG_TAB);
+    const key = String(p.configKey || '');
+    if (!config || !key) return output_({ ok: false, error: 'Configuración no encontrada' }, p.callback);
+    const last = config.getLastRow();
+    let value = '';
+    if (last > 1) {
+      const rows = config.getRange(2, 1, last - 1, 2).getValues();
+      for (let i = rows.length - 1; i >= 0; i--) if (String(rows[i][0]) === key) { value = String(rows[i][1] || ''); break; }
+    }
+    return output_({ ok: true, configKey: key, value }, p.callback);
+  }
   if (p.action === 'trip-check') {
     const trips = ss.getSheetByName(TRIPS_TAB);
     const lastRow = trips ? trips.getLastRow() : 0;
@@ -70,6 +86,7 @@ function doPost(e) {
   const p = (e && e.parameter) || {};
   if (!validKey_(p.key)) return ContentService.createTextOutput('UNAUTHORIZED');
   if (p.action === 'trip') return saveTrip_(p);
+  if (p.action === 'config-save') return saveConfig_(p);
   const km = Number(p.odoKm);
   if (!Number.isFinite(km) || km < 0 || km > 10000000) {
     return ContentService.createTextOutput('INVALID_KILOMETERS');
@@ -127,6 +144,30 @@ function saveTrip_(p) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function saveConfig_(p) {
+  const configKey = String(p.configKey || '').slice(0, 80);
+  const value = String(p.value || '').trim();
+  if (configKey !== 'mapboxToken' || !value.startsWith('pk.') || value.length < 30 || value.length > 500) {
+    return ContentService.createTextOutput('INVALID_CONFIG');
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = openSheet_();
+    let sheet = ss.getSheetByName(CONFIG_TAB);
+    if (!sheet) { sheet = ss.insertSheet(CONFIG_TAB); sheet.appendRow(['Clave de configuración', 'Valor', 'Última actualización', 'Dispositivo']); }
+    const last = sheet.getLastRow();
+    let row = 0;
+    if (last > 1) {
+      const found = sheet.getRange(2, 1, last - 1, 1).createTextFinder(configKey).matchEntireCell(true).findNext();
+      if (found) row = found.getRow();
+    }
+    const values = [configKey, value, new Date(), String(p.deviceId || 'unknown').slice(0, 100)];
+    if (row) sheet.getRange(row, 1, 1, 4).setValues([values]); else sheet.appendRow(values);
+    return ContentService.createTextOutput('CONFIG_SAVED');
+  } finally { lock.releaseLock(); }
 }
 
 function openSheet_() {
