@@ -796,7 +796,6 @@ function initNavigationMap(){
  if(!window.mapboxgl){toast('No se pudo cargar Mapbox GL JS');return}
  mapboxgl.accessToken=mapboxToken;
  navigationMap=new mapboxgl.Map({container:'navigationMap',style:'mapbox://styles/mapbox/dark-v11',center:[-56.1645,-34.9011],zoom:12,pitch:map3D?52:0,bearing:0,attributionControl:true,dragRotate:true,touchPitch:true,antialias:true});
- navigationMap.addControl(new mapboxgl.NavigationControl({showCompass:false,showZoom:false}),'top-right');
  navigationMap.on('load',()=>{
   navigationMap.addSource('xantia-route',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   navigationMap.addLayer({id:'xantia-route-glow',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#37d9f5','line-width':10,'line-opacity':.24,'line-blur':3}});
