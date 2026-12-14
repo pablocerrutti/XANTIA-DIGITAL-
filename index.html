@@ -1505,6 +1505,8 @@ function initNavigationMap(){
   const arrow=document.createElement('div');arrow.className='xantia-position-arrow';arrow.setAttribute('aria-label','Posición y rumbo del vehículo');
   vehicleMarker=new mapboxgl.Marker({element:arrow,anchor:'center',rotationAlignment:'map'}).setLngLat([-56.1645,-34.9011]).addTo(navigationMap);
   if(currentPosition)updateNavigationPosition(currentPosition);
+  if(routeAlternatives.length)drawRouteAlternatives();
+  if(navigationStarted&&routeLine){const active=navigationMap.getSource('xantia-route');if(active)active.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:routeLine,properties:{}}]});}
   $('mapLive').textContent='● MAPBOX · GPS EN VIVO';
  });
  navigationMap.on('error',event=>{if(event.error)console.warn('Mapbox:',event.error.message)});
@@ -1584,7 +1586,7 @@ function clearRoute(showMessage=true){
  if(showMessage)toast('Ruta finalizada · recorrido eliminado');
 }
 $('finishRoute').addEventListener('click',()=>clearRoute(true));
-$('closeRoutePicker').addEventListener('click',()=>{const picker=$('routePicker');if(picker)picker.hidden=true;});
+$('closeRoutePicker').addEventListener('click',()=>clearRoute(true));
 $('cancelRoutePreview').addEventListener('click',()=>clearRoute(true));
 function routeDuration(seconds){
  const mins=Math.max(1,Math.round((Number(seconds)||0)/60));
@@ -1615,7 +1617,7 @@ function renderRouteOptions(){
 }
 function drawRouteAlternatives(){
  const source=navigationMap?.getSource('xantia-route-options');if(!source)return;
- source.setData({type:'FeatureCollection',features:routeAlternatives.map((route,index)=>({type:'Feature',geometry:route.geometry,properties:{color:index===selectedRouteIndex?'#79efff':'#879eaf',width:index===selectedRouteIndex?8:5,opacity:index===selectedRouteIndex?.98:.58}}))});
+ source.setData({type:'FeatureCollection',features:routeAlternatives.map((route,index)=>({type:'Feature',geometry:route.geometry,properties:{color:index===selectedRouteIndex?'#79efff':'#879eaf',width:index===selectedRouteIndex?8:5,opacity:index===selectedRouteIndex ? 0.98 : 0.58}}))});
  const bounds=new mapboxgl.LngLatBounds();
  routeAlternatives.forEach(route=>(route.geometry?.coordinates||[]).forEach(coord=>bounds.extend(coord)));
  if(navigationMap&&routeAlternatives.length)navigationMap.fitBounds(bounds,{padding:{top:35,bottom:35,left:35,right:Math.max(300,Math.round(navigationMap.getContainer().clientWidth*.48))},duration:850,pitch:map3D?35:0});
