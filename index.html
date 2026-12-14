@@ -1790,6 +1790,38 @@ $('destinationInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchDe
 
 
 
+/* Mantener la pantalla encendida mientras XANTIA DIGITAL está visible */
+let xantiaWakeLock=null,xantiaWakeLockRequesting=false;
+async function keepXantiaScreenAwake(){
+ if(!('wakeLock' in navigator)||document.visibilityState!=='visible'||xantiaWakeLock||xantiaWakeLockRequesting)return;
+ xantiaWakeLockRequesting=true;
+ try{
+  xantiaWakeLock=await navigator.wakeLock.request('screen');
+  xantiaWakeLock.addEventListener('release',()=>{
+   xantiaWakeLock=null;
+   if(document.visibilityState==='visible')setTimeout(keepXantiaScreenAwake,300);
+  });
+ }catch(error){
+  xantiaWakeLock=null;
+  console.info('La pantalla no pudo mantenerse encendida en este navegador:',error);
+ }finally{xantiaWakeLockRequesting=false;}
+}
+async function releaseXantiaScreenWakeLock(){
+ if(!xantiaWakeLock)return;
+ const lock=xantiaWakeLock;xantiaWakeLock=null;
+ try{await lock.release()}catch(error){console.info('No se pudo liberar Wake Lock:',error)}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible')keepXantiaScreenAwake();
+ else releaseXantiaScreenWakeLock();
+});
+window.addEventListener('pageshow',keepXantiaScreenAwake);
+window.addEventListener('focus',keepXantiaScreenAwake);
+/* Primer intento inmediato y reintento tras la primera interacción del usuario */
+keepXantiaScreenAwake();
+document.addEventListener('pointerdown',keepXantiaScreenAwake,{passive:true});
+document.addEventListener('touchstart',keepXantiaScreenAwake,{passive:true});
+
 buildGaugeTicks();updateSpeedGauge(0);
 function haversine(a,b){const R=6371000,p=Math.PI/180,dp=(b.lat-a.lat)*p,dl=(b.lon-a.lon)*p;const x=Math.sin(dp/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function startGps(){
