@@ -414,11 +414,11 @@ body{background:#080d12;color:#f4f7f9}
 .map-frame{flex:1;min-height:100px;max-height:none;width:100%;border:1px solid #426276;border-radius:15px;overflow:hidden;background:#0a131b;box-shadow:0 0 22px #0008}
 .map-frame{position:relative;isolation:isolate}
 #navigationMap{width:100%;height:100%;min-height:0}
-.maplibregl-canvas{outline:none}
-.maplibregl-ctrl-attrib{font-size:8px!important;background:#07111dcc!important;color:#b8d7e4!important}
-.maplibregl-ctrl-attrib a{color:#8de9f4!important}
-.maplibregl-ctrl-group{background:#10202c!important;border:1px solid #456477!important}
-.maplibregl-ctrl-group button{background-color:transparent!important}
+.mapboxgl-canvas{outline:none}
+.mapboxgl-ctrl-attrib{font-size:8px!important;background:#07111dcc!important;color:#b8d7e4!important}
+.mapboxgl-ctrl-attrib a{color:#8de9f4!important}
+.mapboxgl-ctrl-group{background:#10202c!important;border:1px solid #456477!important}
+.mapboxgl-ctrl-group button{background-color:transparent!important}
 .nav-search{display:flex;gap:6px;min-height:34px}
 .nav-search input{flex:1;min-width:0;background:#07121c;border:1px solid #456477;border-radius:9px;color:#f1fbff;padding:7px 10px;font-size:clamp(10px,1vw,13px);outline:none}
 .nav-search button,.nav-guidance button,.map-foot button{padding:6px 9px;border-radius:8px;background:#163342;border:1px solid #4d8195;color:#dffaff;font-size:9px;font-weight:800;letter-spacing:.08em}
@@ -551,7 +551,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 #dashboard .map-column{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;border:1px solid #6bdcf533;border-radius:18px;overflow:hidden;background:#081521;box-shadow:inset 0 0 80px #0009,0 14px 45px #0008}
 #dashboard .map-column:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#06111bd9 0%,#06111b88 28%,transparent 62%,#06111b55 100%),linear-gradient(0deg,#06111bd9 0%,transparent 30%,#06111b33 100%);z-index:1}
 #navigationMap{position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0;opacity:.9}
-#navigationMap .maplibregl-ctrl-top-right{display:none}
+#navigationMap .mapboxgl-ctrl-top-right{display:none}
 #dashboard .cockpit-readout{position:absolute;z-index:3;inset:0 auto 0 0;width:min(56%,760px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.4vh,16px);padding:clamp(8px,2vw,28px);background:radial-gradient(ellipse at 50% 48%,#071522bb 0%,#07152270 56%,transparent 78%);pointer-events:none}
 #dashboard .speed-label{font-size:clamp(10px,1.2vw,15px);letter-spacing:.3em;color:#b5d6e5}
 #dashboard .speed-gauge{width:min(48vw,68vh,600px);max-width:100%;aspect-ratio:1;flex:0 1 auto;padding:clamp(8px,1.4vw,18px);border:1px solid #8cecff77;background:conic-gradient(from 220deg,#f0a94d 0deg,#74e4f5 95deg,#4a9ee8 190deg,#e7a24b 255deg,#e65b5b 286deg,#20394b 286deg);box-shadow:0 0 0 5px #07131c99,0 0 42px #36c8ee66, inset 0 0 24px #000b}
@@ -573,7 +573,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 #dashboard .destination-results button{display:block;width:100%;text-align:left;margin:3px 0;background:#102638;border-color:#294c60;font-size:12px}
 #dashboard .nav-guidance{position:absolute;z-index:3;right:clamp(12px,2vw,28px);bottom:clamp(54px,9vh,92px);width:min(38%,390px);display:flex;flex-direction:column;gap:5px;padding:12px 15px;border:1px solid #71dff366;border-radius:12px;background:#061522d9;backdrop-filter:blur(12px);box-shadow:0 0 24px #1eb9d522;color:#dff8ff;font-size:clamp(9px,1vw,12px)}
 #dashboard .nav-guidance strong{font-size:clamp(16px,2vw,25px);color:#7deaff}
-#dashboard .nav-guidance button,#dashboard .map-foot,#dashboard .map-column .maplibregl-ctrl{display:none!important}
+#dashboard .nav-guidance button,#dashboard .map-foot,#dashboard .map-column .mapboxgl-ctrl{display:none!important}
 #dashboard .map-live{color:#8af0c0}
 #dashboard .bottom{position:relative;z-index:4;height:12%;min-height:48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:clamp(7px,1.1vw,14px)}
 #dashboard .action,#dashboard .quick-data{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border:1px solid #4c91a8;border-radius:12px;background:linear-gradient(145deg,#122b3bdf,#071521f2);box-shadow:inset 0 1px #c7f7ff24,0 0 15px #2cbdd322;backdrop-filter:blur(10px);font-size:clamp(8px,.9vw,11px);letter-spacing:.13em;color:#c9eaf4;text-decoration:none}
@@ -609,7 +609,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 @media(prefers-reduced-motion:reduce){#dashboard .action{transition:none}}
 
 </style>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
 <body>
 <div id="app">
@@ -642,7 +642,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
   </main>
   
  </div>
- <nav class="bottom"><a class="action" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a><a class="action" id="mapsSatellite" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite" target="_blank" rel="noopener" title="Abrir vista satélite de Google Maps"><span class="ico">⌖</span> SATÉLITE</a><a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> MÚSICA</a><a class="action" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="ico">▶</span> VIDEO</a><button class="hamburger quick-data" id="quickMenu" aria-label="Datos y configuración">▦ <span>DATOS</span></button></nav>
+ <nav class="bottom"><a class="action" id="wazeLink" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a><a class="action" id="mapsSatellite" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite" target="_blank" rel="noopener" title="Abrir vista satélite de Google Maps"><span class="ico">⌖</span> SATÉLITE</a><a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> MÚSICA</a><a class="action" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="ico">▶</span> VIDEO</a><button class="hamburger quick-data" id="quickMenu" aria-label="Datos y configuración">▦ <span>DATOS</span></button></nav>
 </section>
 </div>
 <section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>DATOS DEL VEHÍCULO · CONFIGURACIÓN</b></header><div class="tools-content">
@@ -654,9 +654,9 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 <div class="data-tile"><span>HORA LOCAL</span><strong id="clockSide">--:--</strong></div>
 <div class="data-tile"><span>BATERÍA DEL DISPOSITIVO</span><strong id="batterySide">--%</strong></div>
 </div></section>
-<section class="tools-card sync-card"><h2>Odómetro en la nube</h2><p id="syncStatus">Configurá la dirección de la API de Google Apps Script y la clave compartida para sincronizar el kilometraje entre tus dispositivos.</p><label for="syncApiUrl">URL de la aplicación web (Apps Script)</label><input id="syncApiUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec"><label for="syncAccessKey">Clave compartida</label><input id="syncAccessKey" type="password" autocomplete="off" placeholder="La clave que configures en Apps Script"><div class="sync-actions"><button id="saveSyncConfig" type="button">GUARDAR CONEXIÓN</button><button id="syncNow" type="button">SINCRONIZAR AHORA</button></div><div class="sync-state"><span class="sync-dot"></span><strong id="syncStateLabel">ALMACENAMIENTO LOCAL</strong></div><p class="sync-note">El kilometraje se combina usando siempre el valor total más alto. La clave se guarda solo en este dispositivo; no se incluye en el repositorio. Es una clave compartida de acceso, no un sistema de autenticación bancaria.</p></section><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="toolsInitialKm">Kilometraje inicial (km)</label><input id="toolsInitialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveKilometer">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>Registros del viaje</h2><p>El tiempo de viaje y la velocidad promedio solo se muestran mientras este registro está activo.</p><button id="recordButton">INICIAR REGISTROS</button><p id="recordStatus">Registros desactivados.</p></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
+<section class="tools-card"><h2>Navegación Mapbox</h2><p>Ingresá un token público de Mapbox para activar el mapa nocturno, la búsqueda de destinos y el cálculo de rutas. Se guarda únicamente en este dispositivo, nunca en el repositorio.</p><label for="mapboxAccessToken">Token público (comienza con pk.)</label><input id="mapboxAccessToken" type="password" autocomplete="off" placeholder="pk.eyJ..."><div class="sync-actions"><button id="saveMapboxToken" type="button">GUARDAR TOKEN Y ACTIVAR MAPA</button></div><p id="mapboxStatus">MAPA PENDIENTE DE CONFIGURACIÓN</p><p class="sync-note">Crealo en mapbox.com con permisos públicos mínimos y restringilo al dominio de GitHub Pages de XANTIA DIGITAL. No uses un token secreto que comience con sk.</p></section><section class="tools-card sync-card"><h2>Odómetro en la nube</h2><p id="syncStatus">Configurá la dirección de la API de Google Apps Script y la clave compartida para sincronizar el kilometraje entre tus dispositivos.</p><label for="syncApiUrl">URL de la aplicación web (Apps Script)</label><input id="syncApiUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec"><label for="syncAccessKey">Clave compartida</label><input id="syncAccessKey" type="password" autocomplete="off" placeholder="La clave que configures en Apps Script"><div class="sync-actions"><button id="saveSyncConfig" type="button">GUARDAR CONEXIÓN</button><button id="syncNow" type="button">SINCRONIZAR AHORA</button></div><div class="sync-state"><span class="sync-dot"></span><strong id="syncStateLabel">ALMACENAMIENTO LOCAL</strong></div><p class="sync-note">El kilometraje se combina usando siempre el valor total más alto. La clave se guarda solo en este dispositivo; no se incluye en el repositorio. Es una clave compartida de acceso, no un sistema de autenticación bancaria.</p></section><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="toolsInitialKm">Kilometraje inicial (km)</label><input id="toolsInitialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveKilometer">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>Registros del viaje</h2><p>El tiempo de viaje y la velocidad promedio solo se muestran mientras este registro está activo.</p><button id="recordButton">INICIAR REGISTROS</button><p id="recordStatus">Registros desactivados.</p></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
 <div id="toast"></div>
-<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 // Abre YouTube Music en Brave en Android; en otros dispositivos usa el navegador predeterminado.
@@ -674,6 +674,11 @@ let data=JSON.parse(localStorage.getItem(STORE)||'{"baseKm":null,"addedKm":0}');
 let watchId=null,lastPoint=null,tripMeters=0,speedSamples=[],startedAt=null,elapsedTimer=null,recordsActive=false;
 function save(){localStorage.setItem(STORE,JSON.stringify(data));scheduleCloudSync()}
 const SYNC_STORE='xantia-digital-sync-v1';
+const MAPBOX_STORE='xantia-mapbox-token-v1';
+let mapboxToken=localStorage.getItem(MAPBOX_STORE)||'';
+function loadMapboxConfig(){const input=$('mapboxAccessToken');if(input)input.value=mapboxToken;const status=$('mapboxStatus');if(status)status.textContent=mapboxToken?'TOKEN GUARDADO · MAPA LISTO PARA INICIAR':'MAPA PENDIENTE DE CONFIGURACIÓN'}
+function saveMapboxConfig(){const value=$('mapboxAccessToken').value.trim();if(!value.startsWith('pk.')||value.length<30){toast('Ingresá un token público válido de Mapbox (pk.)');return}mapboxToken=value;localStorage.setItem(MAPBOX_STORE,mapboxToken);$('mapboxStatus').textContent='TOKEN GUARDADO · INICIALIZANDO MAPA';if(navigationMap){navigationMap.remove();navigationMap=null;vehicleMarker=null}initNavigationMap();if(navigationMap)navigationMap.resize();toast('Token guardado en este dispositivo')}
+$('saveMapboxToken')?.addEventListener('click',saveMapboxConfig);loadMapboxConfig();
 let syncConfig=JSON.parse(localStorage.getItem(SYNC_STORE)||'{}'),syncTimer=null,lastCloudKm=0,syncBusy=false;
 function totalOdometer(){return Math.max(0,(Number(data.baseKm)||0)+(Number(data.addedKm)||0))}
 function updateSyncUI(message,state){const label=$('syncStateLabel'),status=$('syncStatus');if(label)label.textContent=state||'ALMACENAMIENTO LOCAL';if(status&&message)status.textContent=message}
@@ -766,19 +771,22 @@ function updateSpeedGauge(value){
 let navigationMap=null,vehicleMarker=null,routeLayerAdded=false,currentPosition=null,destination=null,routeSteps=[],routeStepIndex=0,routeLine=null,lastSpokenStep=-1,map3D=true;
 const routeProfile='driving';
 function initNavigationMap(){
- if(navigationMap||!$('navigationMap')||!window.maplibregl)return;
- navigationMap=new maplibregl.Map({container:'navigationMap',style:'https://tiles.openfreemap.org/styles/liberty',center:[-56.1645,-34.9011],zoom:12,pitch:map3D?52:0,bearing:0,attributionControl:true,dragRotate:true, touchPitch:true});
- 
+ if(navigationMap||!$('navigationMap'))return;
+ if(!mapboxToken){const status=$('mapboxStatus');if(status)status.textContent='FALTA CONFIGURAR EL TOKEN PÚBLICO';$('mapLive').textContent='CONFIGURAR MAPBOX EN AJUSTES';return}
+ if(!window.mapboxgl){toast('No se pudo cargar Mapbox GL JS');return}
+ mapboxgl.accessToken=mapboxToken;
+ navigationMap=new mapboxgl.Map({container:'navigationMap',style:'mapbox://styles/mapbox/dark-v11',center:[-56.1645,-34.9011],zoom:12,pitch:map3D?52:0,bearing:0,attributionControl:true,dragRotate:true,touchPitch:true,antialias:true});
+ navigationMap.addControl(new mapboxgl.NavigationControl({showCompass:false,showZoom:false}),'top-right');
  navigationMap.on('load',()=>{
-  const layers=navigationMap.getStyle().layers||[],label=layers.find(l=>l.type==='symbol');
-  try{navigationMap.addLayer({id:'xantia-3d-buildings',source:'openmaptiles','source-layer':'building',type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-color':['interpolate',['linear'],['get','render_height'],0,'#233c4b',80,'#7b9cac'],'fill-extrusion-height':['coalesce',['get','render_height'],5],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.72}},label?label.id:undefined)}catch(e){}
   navigationMap.addSource('xantia-route',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-  navigationMap.addLayer({id:'xantia-route-glow',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#37d9f5','line-width':10,'line-opacity':.22,'line-blur':3}});
-  navigationMap.addLayer({id:'xantia-route-line',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#83efff','line-width':5,'line-opacity':.95}});
+  navigationMap.addLayer({id:'xantia-route-glow',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#37d9f5','line-width':10,'line-opacity':.24,'line-blur':3}});
+  navigationMap.addLayer({id:'xantia-route-line',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#83efff','line-width':5,'line-opacity':.98}});
   const arrow=document.createElement('div');arrow.className='xantia-position-arrow';arrow.setAttribute('aria-label','Posición y rumbo del vehículo');
-  vehicleMarker=new maplibregl.Marker({element:arrow,anchor:'center',rotationAlignment:'map'}).setLngLat([-56.1645,-34.9011]).addTo(navigationMap);
+  vehicleMarker=new mapboxgl.Marker({element:arrow,anchor:'center',rotationAlignment:'map'}).setLngLat([-56.1645,-34.9011]).addTo(navigationMap);
   if(currentPosition)updateNavigationPosition(currentPosition);
+  $('mapLive').textContent='● MAPBOX · GPS EN VIVO';
  });
+ navigationMap.on('error',event=>{if(event.error)console.warn('Mapbox:',event.error.message)});
 }
 function setMapPosition(lat,lon,heading){
  if(!navigationMap||!navigationMap.isStyleLoaded())return;
@@ -805,23 +813,32 @@ function advanceNavigationStep(p){
 }
 async function searchDestination(){
  const q=$('destinationInput').value.trim();if(q.length<3){toast('Escribí un destino más completo');return}
+ if(!mapboxToken){toast('Configurá primero el token público de Mapbox en ajustes');return}
  $('destinationResults').hidden=false;$('destinationResults').innerHTML='<button type="button" disabled>BUSCANDO DESTINOS…</button>';
- try{const r=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&lang=es');if(!r.ok)throw new Error('geocoder');const j=await r.json();const features=j.features||[];$('destinationResults').innerHTML='';if(!features.length){$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados</button>';return}
- features.forEach(feature=>{const props=feature.properties||{},coords=feature.geometry.coordinates,label=[props.name,props.street,props.housenumber,props.city||props.locality,props.state].filter(Boolean).join(', ');const b=document.createElement('button');b.type='button';b.textContent=label||'Ubicación seleccionada';b.onclick=()=>{destination={lon:coords[0],lat:coords[1],label:label||q};$('destinationInput').value=destination.label;$('destinationResults').hidden=true;calculateRoute()};$('destinationResults').appendChild(b)});
- }catch(e){$('destinationResults').innerHTML='<button type="button">No se pudo buscar. Revisá la conexión.</button>';}
+ try{
+  const proximity=currentPosition?'&proximity='+currentPosition.lon+','+currentPosition.lat:'&proximity=-56.1645,-34.9011';
+  const url='https://api.mapbox.com/search/geocode/v6/forward?q='+encodeURIComponent(q)+'&country=UY&language=es&limit=6'+proximity+'&access_token='+encodeURIComponent(mapboxToken);
+  const r=await fetch(url);if(!r.ok)throw new Error('geocoder '+r.status);const j=await r.json();const features=j.features||[];$('destinationResults').innerHTML='';
+  if(!features.length){$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados en Uruguay</button>';return}
+  features.forEach(feature=>{const props=feature.properties||{},coords=feature.geometry?.coordinates||[],label=props.full_address||[props.name,props.place_formatted].filter(Boolean).join(', ');if(coords.length<2)return;const b=document.createElement('button');b.type='button';b.textContent=label||'Ubicación seleccionada';b.onclick=()=>{destination={lon:coords[0],lat:coords[1],label:label||q};$('destinationInput').value=destination.label;$('destinationResults').hidden=true;const waze=$('wazeLink');if(waze)waze.href='https://waze.com/ul?ll='+coords[1]+','+coords[0]+'&navigate=yes';calculateRoute()};$('destinationResults').appendChild(b)});
+  if(!$('destinationResults').children.length)$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados en Uruguay</button>';
+ }catch(e){$('destinationResults').innerHTML='<button type="button" disabled>Error de búsqueda Mapbox. Revisá el token y la conexión.</button>';console.warn('Mapbox Geocoding:',e)}
 }
 async function calculateRoute(){
  if(!currentPosition){toast('Esperando una posición GPS válida');return}if(!destination)return;
+ if(!mapboxToken){toast('Configurá primero el token público de Mapbox');return}
  $('navManeuver').textContent='CALCULANDO RECORRIDO…';
  try{
-  const url='https://router.project-osrm.org/route/v1/driving/'+currentPosition.lon+','+currentPosition.lat+';'+destination.lon+','+destination.lat+'?overview=full&geometries=geojson&steps=true';
-  const r=await fetch(url);if(!r.ok)throw new Error('routing');const j=await r.json();if(j.code!=='Ok'||!j.routes?.length)throw new Error('no route');
+  const coords=currentPosition.lon+','+currentPosition.lat+';'+destination.lon+','+destination.lat;
+  const url='https://api.mapbox.com/directions/v5/mapbox/driving/'+coords+'?overview=full&geometries=geojson&steps=true&language=es&access_token='+encodeURIComponent(mapboxToken);
+  const r=await fetch(url);if(!r.ok)throw new Error('routing '+r.status);const j=await r.json();if(j.code!=='Ok'||!j.routes?.length)throw new Error('no route');
   const route=j.routes[0];routeSteps=route.legs.flatMap(l=>l.steps);routeStepIndex=0;lastSpokenStep=-1;routeLine=route.geometry;
   const src=navigationMap?.getSource('xantia-route');if(src)src.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:route.geometry,properties:{}}]});
   $('navManeuver').textContent='RUTA LISTA · '+maneuverText(routeSteps[0]?.maneuver||{}).toUpperCase();$('navDistance').textContent=(route.distance/1000).toFixed(1)+' km · '+Math.round(route.duration/60)+' min';
-  if(navigationMap){const b=new maplibregl.LngLatBounds();route.geometry.coordinates.forEach(c=>b.extend(c));navigationMap.fitBounds(b,{padding:45,duration:900,pitch:map3D?42:0});}
+  if(navigationMap){const b=new mapboxgl.LngLatBounds();route.geometry.coordinates.forEach(c=>b.extend(c));navigationMap.fitBounds(b,{padding:45,duration:900,pitch:map3D?42:0});}
+  const waze=$('wazeLink');if(waze)waze.href='https://waze.com/ul?ll='+destination.lat+','+destination.lon+'&navigate=yes';
   toast('Recorrido calculado');announceTurn('Ruta calculada. '+(routeSteps[0]?maneuverText(routeSteps[0].maneuver):'Comenzá a circular'));
- }catch(e){$('navManeuver').textContent='NO SE PUDO CALCULAR';$('navDistance').textContent='Probá otro destino';toast('El servicio de rutas no respondió');}
+ }catch(e){$('navManeuver').textContent='NO SE PUDO CALCULAR';$('navDistance').textContent='Abrí Waze como alternativa';const waze=$('wazeLink');if(waze&&destination)waze.href='https://waze.com/ul?ll='+destination.lat+','+destination.lon+'&navigate=yes';toast('Mapbox no pudo calcular la ruta. Podés continuar con Waze.');console.warn('Mapbox Directions:',e)}
 }
 $('searchDestination').addEventListener('click',searchDestination);
 $('destinationInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchDestination()});
