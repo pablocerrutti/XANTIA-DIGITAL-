@@ -1084,6 +1084,106 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .odo-under{width:min(88%,560px)!important}
 }
 
+
+/* Ajuste de esfera completa y odómetros dentro del dial */
+#dashboard .cockpit-readout{
+ justify-content:flex-start!important;
+ padding-top:0!important;
+ gap:0!important;
+}
+#dashboard .speed-gauge{
+ width:min(56vw,72vh,720px)!important;
+ max-height:72vh!important;
+ margin-top:0!important;
+ flex:0 1 auto!important;
+}
+#dashboard .gauge-center{
+ inset:31% 8% 13%!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:clamp(3px,.65vh,8px)!important;
+}
+#dashboard .speed{font-size:clamp(88px,15.5vh,194px)!important;line-height:.88!important}
+#dashboard .speed-unit{margin-top:0!important}
+#dashboard .odo-under{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:clamp(2px,.45vh,5px)!important;
+ width:auto!important;
+ max-width:78%!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#dashboard .odo-under:before{display:none!important}
+#dashboard .odo-stat{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1px!important}
+#dashboard .odo-stat .eyebrow{
+ display:block!important;
+ font-size:clamp(7px,.62vw,9px)!important;
+ letter-spacing:.18em!important;
+ color:#8faab9!important;
+}
+#dashboard .odo-stat .metric{
+ font-size:clamp(17px,2.15vw,28px)!important;
+ line-height:1!important;
+ color:#eafaff!important;
+ text-shadow:0 0 12px #58d9ef66!important;
+}
+#dashboard .odo-divider{
+ display:block!important;
+ width:54%!important;
+ height:1px!important;
+ background:linear-gradient(90deg,transparent,#7deaf4aa,transparent)!important;
+}
+#dashboard .speed-gauge.alert-red{
+ background:radial-gradient(circle at 50% 45%,#ff2638 0%,#b9001d 43%,#51000e 72%,#210008 100%)!important;
+ border-color:#ff2638!important;
+ box-shadow:0 0 0 4px #ff102c55,0 0 24px #ff001fbb,0 0 58px #ff001f99,inset 0 0 40px #ff001f66!important;
+ animation:xantia-red-warning .85s ease-in-out infinite alternate;
+}
+#dashboard .speed-gauge.alert-red:before{
+ background:radial-gradient(circle at 50% 38%,#ff4050 0%,#a9001b 58%,#43000d 100%)!important;
+ border-color:#ff9aa3!important;
+ box-shadow:inset 0 0 38px #ff001f99,0 0 26px #ff001f99!important;
+}
+#dashboard .speed-gauge.alert-red .gauge-track{stroke:#ff9aa3!important;opacity:.8}
+#dashboard .speed-gauge.alert-red .gauge-progress{stroke:#fff!important;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 15px #ff001f)!important}
+#dashboard .speed-gauge.alert-red .gauge-tick,
+#dashboard .speed-gauge.alert-red .gauge-tick.major{stroke:#fff!important;filter:drop-shadow(0 0 4px #ff001f)!important}
+#dashboard .speed-gauge.alert-red .speed,
+#dashboard .speed-gauge.alert-red .speed-unit,
+#dashboard .speed-gauge.alert-red .odo-stat .metric,
+#dashboard .speed-gauge.alert-red .odo-stat .eyebrow{color:#fff!important;text-shadow:0 0 10px #ff001f,0 0 24px #ff001f!important}
+#dashboard .speed-gauge.alert-red .needle{background:#fff!important;box-shadow:0 0 12px #fff,0 0 24px #ff001f!important}
+#dashboard .speed-gauge.alert-red .needle-hub{border-color:#fff!important;background:#ff001f!important;box-shadow:0 0 18px #ff001f!important}
+@keyframes xantia-red-warning{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .speed-gauge{width:min(55vw,70vh,480px)!important;max-height:70vh!important}
+ #dashboard .gauge-center{inset:30% 7% 11%!important;gap:2px!important}
+ #dashboard .speed{font-size:clamp(54px,12vh,112px)!important}
+ #dashboard .odo-stat .metric{font-size:clamp(14px,2.5vh,22px)!important}
+ #dashboard .odo-stat .eyebrow{font-size:7px!important}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #dashboard .speed-gauge{width:min(55vw,68vh,390px)!important;max-height:68vh!important}
+ #dashboard .gauge-center{inset:30% 7% 11%!important}
+ #dashboard .speed{font-size:clamp(50px,11vh,92px)!important}
+ #dashboard .odo-stat .metric{font-size:clamp(13px,2.2vw,20px)!important}
+}
+@media(orientation:portrait){
+ #dashboard .cockpit-readout{height:68%!important}
+ #dashboard .speed-gauge{width:min(82vw,58vh,460px)!important;max-height:58vh!important}
+ #dashboard .gauge-center{inset:31% 7% 12%!important}
+ #dashboard .speed{font-size:clamp(72px,17vw,145px)!important}
+ #dashboard .odo-stat .metric{font-size:clamp(17px,4vw,25px)!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -1109,7 +1209,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  <div class="main-grid">
   
   <main class="panel center-panel">
-   <div class="cockpit-readout"><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="gauge-caption">GPS SPEED</div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="odo-under"><div class="odo-stat"><div class="eyebrow">KILOMETRAJE TOTAL DEL VEHÍCULO</div><div class="metric" id="odo">000000 <span class="unit">km</span></div></div><div class="odo-divider"></div><div class="odo-stat"><div class="eyebrow">VIAJE ACTUAL</div><div class="metric" id="trip">0.0 <span class="unit">km</span></div></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
+   <div class="cockpit-readout"><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="odo-under"><div class="odo-stat"><div class="eyebrow">KM TOTALES</div><div class="metric" id="odo">000000 <span class="unit">km</span></div></div><div class="odo-divider"></div><div class="odo-stat"><div class="eyebrow">KM VIAJE</div><div class="metric" id="trip">0.0 <span class="unit">km</span></div></div></div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
    <button class="destination-launcher" id="openDestinationSearch" type="button" aria-label="Buscar destino">⌕ <span>BUSCAR DESTINO</span></button>
    <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div>
    <div class="nav-guidance"><div class="nav-guidance-copy"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong></div><button id="finishRoute" type="button" hidden>FINALIZAR RUTA</button></div>
@@ -1251,8 +1351,10 @@ function buildGaugeTicks(){
 function updateSatelliteMap(lat,lon){const link=$('mapsSatellite');if(link)link.href='https://www.google.com/maps/@?api=1&map_action=map&center='+lat+','+lon+'&zoom=18&basemap=satellite';}
 function updateSpeedGauge(value){
  const speed=Math.max(0,Math.min(220,Number(value)||0)),ratio=speed/220,circ=2*Math.PI*116*.75;
- const color=speed<=80?'#f4fbff':speed<=100?'#45e58b':speed<=120?'#ffd34e':'#ff4545';
- const digital=$('speed');digital.textContent=Math.round(speed);digital.style.color=color;digital.style.textShadow='0 0 26px '+color+'88';
+ const alertRed=speed>120;
+ const color=alertRed?'#ff1828':speed<=80?'#f4fbff':speed<=100?'#45e58b':'#ffd34e';
+ const gauge=$('speedGauge');if(gauge)gauge.classList.toggle('alert-red',alertRed);
+ const digital=$('speed');digital.textContent=Math.round(speed);digital.style.color=color;digital.style.textShadow=alertRed?'0 0 18px #ff001f,0 0 42px #ff001fcc,0 0 72px #ff001f99':'0 0 26px '+color+'88';
  const unit=document.querySelector('.speed-unit');if(unit)unit.style.color=color;
  const arc=$('speedArc');if(arc){arc.style.strokeDasharray=String(circ);arc.style.strokeDashoffset=String(circ*(1-ratio));arc.style.stroke=color}
  const needle=$('speedNeedle');if(needle)needle.style.transform='rotate('+(-135+ratio*270)+'deg)';
