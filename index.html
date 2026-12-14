@@ -669,6 +669,40 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  .center-panel .odo-stat .metric{font-size:clamp(13px,2.3vw,20px)}
  .center-panel .destination-launcher{right:7px}
 }
+
+/* Ajuste solicitado · velocímetro integrado y métricas apiladas */
+#dashboard .cockpit-readout{width:min(62%,820px)!important;gap:clamp(7px,1.5vh,18px)!important;background:radial-gradient(ellipse at 48% 48%,#071522a8 0%,#07152252 55%,transparent 78%)!important}
+#dashboard .speed-gauge{width:min(56vw,74vh,690px)!important;max-width:100%!important;border:0!important;border-radius:50%!important;background:radial-gradient(circle at 50% 43%,#1a3448 0%,#0b1926 58%,#07111b 78%,transparent 100%)!important;box-shadow:0 0 55px #36c8ee30,inset 0 0 42px #0008!important}
+#dashboard .speed-gauge:before{inset:10%!important;border:0!important;background:radial-gradient(circle at 50% 38%,#25465c 0%,#102638 48%,#08131f 78%,transparent 100%)!important;box-shadow:inset 0 0 35px #0009!important}
+#dashboard .speed-gauge:after{display:none!important}
+#dashboard .speed{font-size:clamp(88px,15vw,220px)!important}
+#dashboard .odo-under{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;width:min(88%,530px)!important;max-width:530px!important;padding:clamp(7px,1vh,12px) clamp(12px,1.6vw,20px)!important}
+#dashboard .odo-stat{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-width:0!important;padding:4px 0!important}
+#dashboard .odo-stat .eyebrow{font-size:clamp(8px,.8vw,11px)!important;letter-spacing:.13em!important;text-align:left!important}
+#dashboard .odo-stat .metric{font-size:clamp(20px,2.8vw,38px)!important;text-align:right!important}
+#dashboard .odo-divider{display:block!important;height:1px!important;width:100%!important;background:#5b829455!important;margin:3px 0!important}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .cockpit-readout{width:58%!important;gap:3px!important;padding:3px!important}
+ #dashboard .speed-gauge{width:min(49vw,78vh,490px)!important}
+ #dashboard .speed{font-size:clamp(58px,13vh,125px)!important}
+ #dashboard .odo-under{width:min(92%,470px)!important;padding:3px 9px!important}
+ #dashboard .odo-stat{padding:1px 0!important}
+ #dashboard .odo-stat .metric{font-size:clamp(17px,3vh,27px)!important}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #dashboard .cockpit-readout{width:61%!important}
+ #dashboard .speed-gauge{width:min(53vw,68vh,390px)!important}
+ #dashboard .speed{font-size:clamp(52px,12vw,100px)!important}
+ #dashboard .odo-under{width:96%!important}
+ #dashboard .odo-stat .eyebrow{font-size:7px!important}
+ #dashboard .odo-stat .metric{font-size:clamp(15px,2.8vw,23px)!important}
+}
+@media(orientation:portrait){
+ #dashboard .cockpit-readout{width:100%!important}
+ #dashboard .speed-gauge{width:min(76vw,48vh,390px)!important}
+ #dashboard .speed{font-size:clamp(70px,18vw,145px)!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -694,7 +728,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  <div class="main-grid">
   
   <main class="panel center-panel">
-   <div class="cockpit-readout"><div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="gauge-caption">GPS SPEED</div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="odo-under"><div class="odo-stat"><div class="eyebrow">KILOMETRAJE DEL VEHÍCULO</div><div class="metric" id="odo">000000 <span class="unit">km</span></div></div><div class="odo-divider"></div><div class="odo-stat"><div class="eyebrow">VIAJE ACTUAL</div><div class="metric" id="trip">0.0 <span class="unit">km</span></div></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
+   <div class="cockpit-readout"><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="gauge-caption">GPS SPEED</div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="odo-under"><div class="odo-stat"><div class="eyebrow">KILOMETRAJE TOTAL DEL VEHÍCULO</div><div class="metric" id="odo">000000 <span class="unit">km</span></div></div><div class="odo-divider"></div><div class="odo-stat"><div class="eyebrow">VIAJE ACTUAL</div><div class="metric" id="trip">0.0 <span class="unit">km</span></div></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
    <button class="destination-launcher" id="openDestinationSearch" type="button" aria-label="Buscar destino">⌕ <span>BUSCAR DESTINO</span></button>
    <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div>
    <div class="nav-guidance"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong></div>
@@ -732,7 +766,7 @@ let voiceConfig={language:'es-UY',rate:.88,pitch:.78,preferredVoiceHints:['male'
 fetch('./voice/voices.json').then(r=>{if(!r.ok)throw new Error('voice config');return r.json()}).then(config=>{voiceConfig={...voiceConfig,...config}}).catch(()=>{});
 const STORE='xantia-digital-v1';
 let data=JSON.parse(localStorage.getItem(STORE)||'{"baseKm":null,"addedKm":0}');
-let watchId=null,lastPoint=null,tripMeters=0,speedSamples=[],startedAt=null,elapsedTimer=null,recordsActive=false;
+let watchId=null,lastPoint=null,tripMeters=0,speedSamples=[],startedAt=null,elapsedTimer=null,recordsActive=false,automaticTripStartedAt=null,tripStopSince=null;
 function save(){localStorage.setItem(STORE,JSON.stringify(data));scheduleCloudSync()}
 const SYNC_STORE='xantia-digital-sync-v1';
 const MAPBOX_STORE='xantia-mapbox-token-v1';
@@ -743,16 +777,26 @@ $('saveMapboxToken')?.addEventListener('click',saveMapboxConfig);loadMapboxConfi
 let syncConfig=JSON.parse(localStorage.getItem(SYNC_STORE)||'{}'),syncTimer=null,lastCloudKm=0,syncBusy=false;
 function totalOdometer(){return Math.max(0,(Number(data.baseKm)||0)+(Number(data.addedKm)||0))}
 function updateSyncUI(message,state){const label=$('syncStateLabel'),status=$('syncStatus');if(label)label.textContent=state||'ALMACENAMIENTO LOCAL';if(status&&message)status.textContent=message}
-function saveSyncConfig(){syncConfig={url:$('syncApiUrl').value.trim(),key:$('syncAccessKey').value.trim()};localStorage.setItem(SYNC_STORE,JSON.stringify(syncConfig));updateSyncUI('Conexión guardada en este dispositivo. Comprobando la API…','CONFIGURACIÓN GUARDADA');syncCloud(true)}
+function saveSyncConfig(){syncConfig={url:$('syncApiUrl').value.trim(),key:$('syncAccessKey').value.trim()};localStorage.setItem(SYNC_STORE,JSON.stringify(syncConfig));updateSyncUI('Conexión guardada en este dispositivo. Comprobando la API…','CONFIGURACIÓN GUARDADA');syncCloud(true);flushPendingTrips()}
 function loadSyncConfig(){if($('syncApiUrl'))$('syncApiUrl').value=syncConfig.url||'';if($('syncAccessKey'))$('syncAccessKey').value=syncConfig.key||''}
 function cloudRead(){return new Promise((resolve,reject)=>{if(!syncConfig.url||!syncConfig.key)return reject(new Error('Configurá la URL y la clave'));const cb='xantiaCloud_'+Date.now()+'_'+Math.floor(Math.random()*1e6),script=document.createElement('script'),timer=setTimeout(()=>{cleanup();reject(new Error('Tiempo de espera agotado'))},12000);function cleanup(){clearTimeout(timer);delete window[cb];script.remove()}window[cb]=(result)=>{cleanup();if(!result||!result.ok)reject(new Error(result&&result.error||'Respuesta inválida'));else resolve(result)};script.onerror=()=>{cleanup();reject(new Error('No se pudo contactar la API'))};script.src=syncConfig.url+'?action=read&key='+encodeURIComponent(syncConfig.key)+'&callback='+cb+'&_='+Date.now();document.head.appendChild(script)})}
 async function cloudWrite(km){const body=new URLSearchParams({key:syncConfig.key,odoKm:String(km),deviceId:getDeviceId(),updatedAt:new Date().toISOString()});await fetch(syncConfig.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body.toString()})}
+const PENDING_TRIPS_STORE='xantia-pending-trips-v1';
+function pendingTrips(){try{return JSON.parse(localStorage.getItem(PENDING_TRIPS_STORE)||'[]')}catch(e){return []}}
+async function cloudWriteTrip(trip){const body=new URLSearchParams({action:'trip',key:syncConfig.key,tripId:trip.tripId,startedAt:trip.startedAt,endedAt:trip.endedAt,distanceKm:String(trip.distanceKm),durationSec:String(trip.durationSec),averageKmh:String(trip.averageKmh),deviceId:getDeviceId()});await fetch(syncConfig.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body.toString()})}
+async function flushPendingTrips(){if(!syncConfig.url||!syncConfig.key)return;const pending=pendingTrips();if(!pending.length)return;const remaining=[];for(const trip of pending){try{await cloudWriteTrip(trip)}catch(e){remaining.push(trip)}}localStorage.setItem(PENDING_TRIPS_STORE,JSON.stringify(remaining));if(pending.length!==remaining.length)updateSyncUI('Registro de viaje enviado a la base de datos.','VIAJES SINCRONIZADOS')}
+
 function getDeviceId(){let id=localStorage.getItem('xantia-device-id');if(!id){id='xantia-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));localStorage.setItem('xantia-device-id',id)}return id}
-async function syncCloud(force=false){if(syncBusy||!syncConfig.url||!syncConfig.key)return;syncBusy=true;updateSyncUI('Consultando el kilometraje compartido…','CONECTANDO');try{const remote=await cloudRead(),remoteKm=Math.max(0,Number(remote.odoKm)||0),localKm=totalOdometer();if(remoteKm>localKm){data.baseKm=remoteKm;data.addedKm=0;localStorage.setItem(STORE,JSON.stringify(data));renderOdo()}const merged=Math.max(remoteKm,localKm);if(force||merged>remoteKm+0.001){await cloudWrite(merged);const verify=await cloudRead();lastCloudKm=Math.max(0,Number(verify.odoKm)||0);if(lastCloudKm>totalOdometer()){data.baseKm=lastCloudKm;data.addedKm=0;localStorage.setItem(STORE,JSON.stringify(data));renderOdo()}}else lastCloudKm=remoteKm;updateSyncUI('Odómetro sincronizado: '+fmt(Math.max(lastCloudKm,totalOdometer()),1)+' km.','NUBE CONECTADA')}catch(error){updateSyncUI('No se pudo sincronizar: '+error.message+'. Se conserva la copia local.','SIN CONEXIÓN')}finally{syncBusy=false}}
+async function syncCloud(force=false){if(syncBusy||!syncConfig.url||!syncConfig.key)return;syncBusy=true;updateSyncUI('Consultando el kilometraje compartido…','CONECTANDO');try{const remote=await cloudRead(),remoteKm=Math.max(0,Number(remote.odoKm)||0),localKm=totalOdometer();if(remoteKm>localKm){data.baseKm=remoteKm;data.addedKm=0;localStorage.setItem(STORE,JSON.stringify(data));renderOdo()}const merged=Math.max(remoteKm,localKm);if(force||merged>remoteKm+0.001){await cloudWrite(merged);const verify=await cloudRead();lastCloudKm=Math.max(0,Number(verify.odoKm)||0);if(lastCloudKm>totalOdometer()){data.baseKm=lastCloudKm;data.addedKm=0;localStorage.setItem(STORE,JSON.stringify(data));renderOdo()}}else lastCloudKm=remoteKm;updateSyncUI('Odómetro sincronizado: '+fmt(Math.max(lastCloudKm,totalOdometer()),1)+' km.','NUBE CONECTADA')}catch(error){updateSyncUI('No se pudo sincronizar: '+error.message+'. Se conserva la copia local.','SIN CONEXIÓN')}finally{syncBusy=false;flushPendingTrips()}}
 function scheduleCloudSync(){if(!syncConfig.url||!syncConfig.key||syncBusy)return;if(totalOdometer()-lastCloudKm<1)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncCloud(false),15000)}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function fmt(n,d=0){return Number(n||0).toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function renderOdo(){$('odo').innerHTML=fmt((Number(data.baseKm)||0)+(Number(data.addedKm)||0),1)+' <span class="unit">km</span>'}
+function renderTrip(){if($('trip'))$('trip').innerHTML=fmt(tripMeters/1000,1)+' <span class="unit">km</span>'}
+function beginAutomaticTrip(timestamp){automaticTripStartedAt=timestamp;tripStopSince=null;tripMeters=0;renderTrip();toast('Registro de viaje iniciado · más de 10 km/h')}
+function finishAutomaticTrip(timestamp){if(automaticTripStartedAt===null)return;const durationSec=Math.max(1,Math.round((timestamp-automaticTripStartedAt)/1000));const distanceKm=Number((tripMeters/1000).toFixed(3));const averageKmh=durationSec>0?distanceKm*3600/durationSec:0;const record={tripId:'trip-'+getDeviceId()+'-'+automaticTripStartedAt,startedAt:new Date(automaticTripStartedAt).toISOString(),endedAt:new Date(timestamp).toISOString(),distanceKm,durationSec,averageKmh:Number(averageKmh.toFixed(1))};if(record.distanceKm>0){const queue=pendingTrips();queue.push(record);localStorage.setItem(PENDING_TRIPS_STORE,JSON.stringify(queue));flushPendingTrips()}automaticTripStartedAt=null;tripStopSince=null;tripMeters=0;renderTrip();toast('Viaje cerrado · registro enviado o pendiente de sincronizar')}
+function updateAutomaticTrip(kmh,timestamp,acceptedDist){if(automaticTripStartedAt===null){if(kmh>10)beginAutomaticTrip(timestamp);return}if(kmh<=1.5){if(tripStopSince===null)tripStopSince=timestamp;if(timestamp-tripStopSince>=120000){finishAutomaticTrip(timestamp);return}}else{tripStopSince=null}if(acceptedDist>0&&kmh>1.5)tripMeters+=acceptedDist;renderTrip()}
+
 function clock(){const d=new Date(),t=d.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'});$('clock').textContent=t;if($('clockSide'))$('clockSide').textContent=t}
 setInterval(clock,1000);clock();renderOdo();
 function speakWelcome(){
@@ -809,7 +853,7 @@ function unlockWelcomeAudio(){if(!introFinished&&introVideo.paused)playIntroVide
 welcomeAudio.addEventListener('ended',()=>{ $('introHint').textContent='SISTEMAS LISTOS';finishIntro();});
 welcomeAudio.addEventListener('error',()=>{ $('introHint').textContent='AUDIO NO DISPONIBLE';setTimeout(finishIntro,1800);});
 $('quickMenu')?.addEventListener('click',()=>$('toolsScreen').classList.add('open'));
-$('saveSyncConfig')?.addEventListener('click',saveSyncConfig);$('syncNow')?.addEventListener('click',()=>syncCloud(true));loadSyncConfig();setTimeout(()=>syncCloud(false),1800);
+$('saveSyncConfig')?.addEventListener('click',saveSyncConfig);$('syncNow')?.addEventListener('click',()=>syncCloud(true));loadSyncConfig();setTimeout(()=>syncCloud(false),1800);setTimeout(()=>flushPendingTrips(),2200);
 launchIntro();
 $('menuButton').onclick=()=>$('toolsScreen').classList.add('open');$('backDashboard').onclick=()=>$('toolsScreen').classList.remove('open');
 $('saveKilometer').onclick=()=>{const v=Number($('toolsInitialKm').value);if(!Number.isFinite(v)||v<0){toast('Ingresá un kilometraje válido');return}data.baseKm=v;save();renderOdo();$('toolsScreen').classList.remove('open');toast('Kilometraje inicial guardado')};
@@ -921,14 +965,15 @@ function startGps(){
   $('accuracy').innerHTML=fmt(c.accuracy,0)+' <span class="unit">m</span>';updateSatelliteMap(c.latitude,c.longitude);
   if(c.accuracy>35){$('gpsState').textContent='SEÑAL DÉBIL · ESPERANDO MEJOR PRECISIÓN';return}
   $("gpsBadge").classList.remove("off");$("gpsBadge").innerHTML="◉<small>GPS</small>";$('gpsState').textContent='SEÑAL GPS ESTABLE';
-  let kmh=Number.isFinite(c.speed)&&c.speed>=0?c.speed*3.6:0;
-  if(lastPoint){const dt=(now.time-lastPoint.time)/1000,dist=haversine(lastPoint,now);if(dt>0&&dt<15&&dist<250&&dist>2){tripMeters+=dist;data.addedKm+=dist/1000;save();renderOdo();}}
+  let kmh=Number.isFinite(c.speed)&&c.speed>=0?c.speed*3.6:0,acceptedDist=0;
+  if(lastPoint){const dt=(now.time-lastPoint.time)/1000,dist=haversine(lastPoint,now);if(dt>0&&dt<15&&dist<250&&dist>2){acceptedDist=dist;data.addedKm+=dist/1000;save();renderOdo();}}
   lastPoint=now;updateNavigationPosition(now);
   if(kmh>220)kmh=0;
   if(kmh<1)kmh=0;
   updateSpeedGauge(kmh);
+  updateAutomaticTrip(kmh,now.time,acceptedDist);
   if(recordsActive&&kmh>2){speedSamples.push(kmh);if(speedSamples.length>100)speedSamples.shift()}
-  $('trip').innerHTML=fmt(tripMeters/1000,1)+' <span class="unit">km</span>';if($('tripSide'))$('tripSide').innerHTML=fmt(tripMeters/1000,1)+' <span class="unit">km</span>';
+  if($('tripSide'))$('tripSide').innerHTML=fmt(tripMeters/1000,1)+' <span class="unit">km</span>';
   if(recordsActive){const avg=speedSamples.length?speedSamples.reduce((a,b)=>a+b,0)/speedSamples.length:0;$("avg").innerHTML=fmt(avg,0)+' <span class="unit">km/h</span>'}
  },err=>{toast(err.code===1?'Permiso GPS denegado':'No se pudo obtener señal GPS');$('gpsState').textContent='ERROR DE GPS'}, {enableHighAccuracy:true,maximumAge:1000,timeout:15000});
  $('gpsSettingsButton').textContent='PAUSAR GPS';$("gpsBadge").classList.add("off");$("gpsBadge").innerHTML="◉<small>GPS</small>";$('gpsState').textContent='BUSCANDO SEÑAL GPS';
