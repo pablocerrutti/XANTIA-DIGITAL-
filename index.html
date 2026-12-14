@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-touch-fullscreen" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="XANTIA">
@@ -537,6 +537,75 @@ body{background:#080d12;color:#f4f7f9}
  .driving-card{grid-column:span 1}
 }
 
+
+/* XANTIA DIGITAL · rediseño HUD integrado */
+html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hidden}
+#app{padding:0!important}
+#dashboard{position:relative;isolation:isolate;overflow:hidden;padding:clamp(8px,1.2vw,18px);gap:clamp(6px,1vh,12px);background:#050b12}
+#dashboard:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 48% 48%,#10283c88,transparent 58%),linear-gradient(90deg,#030910d9 0%,#06101b45 48%,#030910c9 100%);pointer-events:none}
+#dashboard .topbar{position:relative;z-index:4;height:8%;min-height:34px;background:linear-gradient(90deg,#06111bdc,#10283b9c,#06111bdc);border:1px solid #5edcf344;border-radius:12px;padding:0 14px;backdrop-filter:blur(12px)}
+#dashboard .main-grid{position:relative;z-index:1;display:block;flex:1;min-height:0}
+#dashboard .center-panel{position:absolute;inset:0;border:0;border-radius:18px;padding:0;background:transparent;overflow:hidden;display:block;box-shadow:none}
+#dashboard .map-column{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;border:1px solid #6bdcf533;border-radius:18px;overflow:hidden;background:#081521;box-shadow:inset 0 0 80px #0009,0 14px 45px #0008}
+#dashboard .map-column:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#06111bd9 0%,#06111b88 28%,transparent 62%,#06111b55 100%),linear-gradient(0deg,#06111bd9 0%,transparent 30%,#06111b33 100%);z-index:1}
+#navigationMap{position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0;opacity:.9}
+#navigationMap .maplibregl-ctrl-top-right{display:none}
+#dashboard .cockpit-readout{position:absolute;z-index:3;inset:0 auto 0 0;width:min(56%,760px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.4vh,16px);padding:clamp(8px,2vw,28px);background:radial-gradient(ellipse at 50% 48%,#071522bb 0%,#07152270 56%,transparent 78%);pointer-events:none}
+#dashboard .speed-label{font-size:clamp(10px,1.2vw,15px);letter-spacing:.3em;color:#b5d6e5}
+#dashboard .speed-gauge{width:min(48vw,68vh,600px);max-width:100%;aspect-ratio:1;flex:0 1 auto;padding:clamp(8px,1.4vw,18px);border:1px solid #8cecff77;background:conic-gradient(from 220deg,#f0a94d 0deg,#74e4f5 95deg,#4a9ee8 190deg,#e7a24b 255deg,#e65b5b 286deg,#20394b 286deg);box-shadow:0 0 0 5px #07131c99,0 0 42px #36c8ee66, inset 0 0 24px #000b}
+#dashboard .speed-gauge:before{inset:9px;background:radial-gradient(circle at 50% 38%,#25445a 0%,#0a1723 68%,#050b12 100%);border:1px solid #9beeff55}
+#dashboard .gauge-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}
+#dashboard .gauge-center{z-index:3}
+#dashboard .speed{font-size:clamp(76px,13vw,190px);font-weight:250;line-height:.9;letter-spacing:-.075em;color:#f2fbff;text-shadow:0 0 32px #71e7ff88}
+#dashboard .speed-unit{font-size:clamp(12px,1.5vw,19px);letter-spacing:.36em}
+#dashboard .gauge-caption{font-size:clamp(8px,.85vw,11px);letter-spacing:.25em;color:#8caebf}
+#dashboard .needle-wrap{z-index:2}
+#dashboard .odo-under{width:min(90%,500px);background:#071522c9;border:1px solid #7de5f566;box-shadow:0 0 24px #30c5e522;backdrop-filter:blur(10px);padding:clamp(6px,1vh,12px) 16px}
+#dashboard .odo-under .metric{font-size:clamp(23px,3.3vw,44px);font-weight:650}
+#dashboard .gps-state{font-size:clamp(9px,1vw,12px);text-shadow:0 1px 8px #000}
+#dashboard .map-heading{position:absolute;z-index:3;top:clamp(12px,2vh,24px);right:clamp(12px,2vw,28px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;color:#c4e8f4;font-size:clamp(9px,1vw,12px);letter-spacing:.2em;text-shadow:0 2px 8px #000}
+#dashboard .nav-search{position:absolute;z-index:4;top:clamp(48px,8vh,82px);right:clamp(12px,2vw,28px);width:min(35%,360px);display:flex;gap:6px;padding:6px;border:1px solid #73e6f577;border-radius:12px;background:#061522dc;backdrop-filter:blur(12px);box-shadow:0 0 22px #2bc6e533}
+#dashboard .nav-search input{flex:1;min-width:0;background:transparent;border:0;color:#effbff;padding:8px;font-size:clamp(11px,1.1vw,14px);outline:none}
+#dashboard .nav-search button{border-radius:8px;padding:8px 12px;border:1px solid #8cecff;background:linear-gradient(135deg,#1c6175,#103044);color:#eaffff;font-size:clamp(9px,1vw,12px);font-weight:800;letter-spacing:.12em;box-shadow:0 0 14px #43d8f555}
+#dashboard .destination-results{position:absolute;z-index:5;top:calc(clamp(48px,8vh,82px) + 52px);right:clamp(12px,2vw,28px);width:min(35%,360px);max-height:35%;overflow:auto;background:#071522f2;border:1px solid #5edcf3;border-radius:10px;padding:6px}
+#dashboard .destination-results button{display:block;width:100%;text-align:left;margin:3px 0;background:#102638;border-color:#294c60;font-size:12px}
+#dashboard .nav-guidance{position:absolute;z-index:3;right:clamp(12px,2vw,28px);bottom:clamp(54px,9vh,92px);width:min(38%,390px);display:flex;flex-direction:column;gap:5px;padding:12px 15px;border:1px solid #71dff366;border-radius:12px;background:#061522d9;backdrop-filter:blur(12px);box-shadow:0 0 24px #1eb9d522;color:#dff8ff;font-size:clamp(9px,1vw,12px)}
+#dashboard .nav-guidance strong{font-size:clamp(16px,2vw,25px);color:#7deaff}
+#dashboard .nav-guidance button,#dashboard .map-foot,#dashboard .map-column .maplibregl-ctrl{display:none!important}
+#dashboard .map-live{color:#8af0c0}
+#dashboard .bottom{position:relative;z-index:4;height:12%;min-height:48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:clamp(7px,1.1vw,14px)}
+#dashboard .action,#dashboard .quick-data{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border:1px solid #4c91a8;border-radius:12px;background:linear-gradient(145deg,#122b3bdf,#071521f2);box-shadow:inset 0 1px #c7f7ff24,0 0 15px #2cbdd322;backdrop-filter:blur(10px);font-size:clamp(8px,.9vw,11px);letter-spacing:.13em;color:#c9eaf4;text-decoration:none}
+#dashboard .action .ico{font-size:clamp(19px,2.3vw,29px);line-height:1;color:#8cecff;text-shadow:0 0 7px #43d9ff,0 0 18px #23bfe8aa}
+#dashboard .action:hover,#dashboard .quick-data:hover{border-color:#a4f4ff;box-shadow:0 0 20px #37d8f477,inset 0 0 14px #38cde822}
+#dashboard .quick-data{padding:5px 14px;color:#9ceeff}
+#dashboard .quick-data span{font-size:clamp(8px,.9vw,11px);letter-spacing:.12em}
+#dashboard .hamburger{font-size:18px}
+.xantia-position-arrow{width:30px;height:38px;filter:drop-shadow(0 0 7px #42ddff) drop-shadow(0 2px 4px #000);transform-origin:50% 50%}
+.xantia-position-arrow:before{content:"";display:block;width:0;height:0;margin:auto;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:34px solid #f4fdff;filter:drop-shadow(0 0 2px #31d9ff)}
+.xantia-position-arrow:after{content:"";position:absolute;left:11px;top:11px;width:8px;height:17px;background:#24c9f1;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%)}
+#dashboard:fullscreen{width:100vw;height:100vh}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .topbar{height:7%;min-height:26px}
+ #dashboard .cockpit-readout{width:53%;gap:4px;padding:5px}
+ #dashboard .speed-gauge{width:min(42vw,66vh,420px)}
+ #dashboard .speed{font-size:clamp(58px,12vh,110px)}
+ #dashboard .odo-under{padding:3px 10px}
+ #dashboard .odo-under .metric{font-size:clamp(18px,3.5vh,27px)}
+ #dashboard .bottom{height:11%;min-height:36px}
+ #dashboard .nav-guidance{bottom:50px}
+}
+@media(orientation:portrait){
+ #dashboard .cockpit-readout{width:100%;height:58%;inset:0 0 auto;padding:10px}
+ #dashboard .speed-gauge{width:min(68vw,42vh,420px)}
+ #dashboard .speed{font-size:clamp(65px,18vw,130px)}
+ #dashboard .map-heading{top:auto;bottom:15%;right:12px}
+ #dashboard .nav-search{top:auto;bottom:19%;right:12px;width:min(70%,380px)}
+ #dashboard .destination-results{top:auto;bottom:calc(19% + 52px);width:min(70%,380px)}
+ #dashboard .nav-guidance{right:12px;bottom:calc(19% + 58px);width:42%}
+ #dashboard .bottom{height:13%;min-height:54px}
+}
+@media(prefers-reduced-motion:reduce){#dashboard .action{transition:none}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
 </head>
@@ -566,8 +635,8 @@ body{background:#080d12;color:#f4f7f9}
    <div class="nav-search"><input id="destinationInput" type="search" autocomplete="off" placeholder="¿A dónde vamos?" aria-label="Destino"><button id="searchDestination" type="button">BUSCAR</button></div>
    <div id="destinationResults" class="destination-results" hidden></div>
    <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div>
-   <div class="nav-guidance"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong><button id="clearRoute" type="button">✕</button></div>
-   <div class="map-foot"><span id="mapCoordinates">GPS · SIN POSICIÓN</span><span>RUTAS OSRM</span><button id="toggle3D" type="button">VISTA 3D</button></div></div>
+   <div class="nav-guidance"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong></div>
+   <div class="map-foot"><span id="mapCoordinates">GPS · SIN POSICIÓN</span></div></div>
   </main>
   
  </div>
@@ -659,7 +728,8 @@ function speakWelcome(){
 let introFinished=false;const introVideo=$('introVideo'),welcomeAudio=$('welcomeAudio');
 function finishIntro(){if(introFinished)return;introFinished=true;$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}setTimeout(()=>$('dashboard').classList.remove('boot-sequence'),1100);setTimeout(()=>{initNavigationMap();if(navigationMap)navigationMap.resize()},250);if(data.baseKm===null)toast('Podés configurar el kilometraje inicial desde ajustes')}
 function playIntroVideo(){introVideo.muted=true;introVideo.defaultMuted=true;introVideo.setAttribute('muted','');introVideo.setAttribute('autoplay','');introVideo.setAttribute('playsinline','');introVideo.setAttribute('webkit-playsinline','');introVideo.playsInline=true;introVideo.loop=true;const p=introVideo.play();if(p&&p.catch)p.catch(()=>{$('introHint').textContent='VIDEO EN ESPERA · TOCÁ PARA REPRODUCIR';});}
-function launchIntro(){playIntroVideo();welcomeAudio.currentTime=0;const audioPlay=welcomeAudio.play();if(audioPlay&&typeof audioPlay.catch==='function')audioPlay.catch(()=>{$('introHint').textContent='TOCÁ UNA VEZ PARA ACTIVAR EL AUDIO';});}
+function enterFullscreen(){try{const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){const p=root.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
+function launchIntro(){enterFullscreen();playIntroVideo();welcomeAudio.currentTime=0;const audioPlay=welcomeAudio.play();if(audioPlay&&typeof audioPlay.catch==='function')audioPlay.catch(()=>{$('introHint').textContent='TOCÁ UNA VEZ PARA ACTIVAR EL AUDIO';});}
 ['pageshow','focus'].forEach(evt=>window.addEventListener(evt,()=>{if(!introFinished&&introVideo.paused)playIntroVideo()}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!introFinished&&introVideo.paused)playIntroVideo()});
 introVideo.addEventListener('loadeddata',()=>{if(!introFinished&&introVideo.paused)playIntroVideo()});
@@ -667,7 +737,7 @@ introVideo.addEventListener('canplay',()=>{if(!introFinished&&introVideo.paused)
 introVideo.addEventListener('timeupdate',()=>{if(introVideo.duration>0)$('introProgress').style.width=Math.min(100,introVideo.currentTime/introVideo.duration*100)+'%'});
 introVideo.addEventListener('error',()=>{$('introHint').textContent='ANIMACIÓN NO DISPONIBLE';});
 function unlockWelcomeAudio(){if(!introFinished&&introVideo.paused)playIntroVideo();if(introFinished||!welcomeAudio.paused||welcomeAudio.ended)return;const retry=welcomeAudio.play();if(retry&&typeof retry.catch==='function')retry.catch(()=>{});}
-['pointerdown','touchstart','keydown'].forEach(type=>window.addEventListener(type,unlockWelcomeAudio,{passive:true}));
+['pointerdown','touchstart','keydown'].forEach(type=>window.addEventListener(type,()=>{enterFullscreen();unlockWelcomeAudio()},{passive:true}));
 welcomeAudio.addEventListener('ended',()=>{ $('introHint').textContent='SISTEMAS LISTOS';finishIntro();});
 welcomeAudio.addEventListener('error',()=>{ $('introHint').textContent='AUDIO NO DISPONIBLE';setTimeout(finishIntro,1800);});
 $('quickMenu')?.addEventListener('click',()=>$('toolsScreen').classList.add('open'));
@@ -696,22 +766,21 @@ const routeProfile='driving';
 function initNavigationMap(){
  if(navigationMap||!$('navigationMap')||!window.maplibregl)return;
  navigationMap=new maplibregl.Map({container:'navigationMap',style:'https://tiles.openfreemap.org/styles/liberty',center:[-56.1645,-34.9011],zoom:12,pitch:map3D?52:0,bearing:0,attributionControl:true,dragRotate:true, touchPitch:true});
- navigationMap.addControl(new maplibregl.NavigationControl({showCompass:true,showZoom:false,visualizePitch:true}),'top-right');
+ 
  navigationMap.on('load',()=>{
   const layers=navigationMap.getStyle().layers||[],label=layers.find(l=>l.type==='symbol');
   try{navigationMap.addLayer({id:'xantia-3d-buildings',source:'openmaptiles','source-layer':'building',type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-color':['interpolate',['linear'],['get','render_height'],0,'#233c4b',80,'#7b9cac'],'fill-extrusion-height':['coalesce',['get','render_height'],5],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.72}},label?label.id:undefined)}catch(e){}
   navigationMap.addSource('xantia-route',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   navigationMap.addLayer({id:'xantia-route-glow',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#37d9f5','line-width':10,'line-opacity':.22,'line-blur':3}});
   navigationMap.addLayer({id:'xantia-route-line',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#83efff','line-width':5,'line-opacity':.95}});
-  navigationMap.addSource('xantia-position',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-  navigationMap.addLayer({id:'xantia-position-halo',type:'circle',source:'xantia-position',paint:{'circle-radius':13,'circle-color':'#55e5ff','circle-opacity':.22,'circle-blur':.5}});
-  navigationMap.addLayer({id:'xantia-position-dot',type:'circle',source:'xantia-position',paint:{'circle-radius':6,'circle-color':'#f5fdff','circle-stroke-color':'#45dff7','circle-stroke-width':3}});
+  const arrow=document.createElement('div');arrow.className='xantia-position-arrow';arrow.setAttribute('aria-label','Posición y rumbo del vehículo');
+  vehicleMarker=new maplibregl.Marker({element:arrow,anchor:'center',rotationAlignment:'map'}).setLngLat([-56.1645,-34.9011]).addTo(navigationMap);
   if(currentPosition)updateNavigationPosition(currentPosition);
  });
 }
 function setMapPosition(lat,lon,heading){
  if(!navigationMap||!navigationMap.isStyleLoaded())return;
- const src=navigationMap.getSource('xantia-position');if(src)src.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[lon,lat]},properties:{}}]});
+ if(vehicleMarker){vehicleMarker.setLngLat([lon,lat]);if(Number.isFinite(heading)&&heading>=0)vehicleMarker.setRotation(heading);}
  if(mapFollow){navigationMap.easeTo({center:[lon,lat],zoom:16.5,pitch:map3D?55:0,bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:450});}
 }
 let mapFollow=true;
@@ -754,8 +823,8 @@ async function calculateRoute(){
 }
 $('searchDestination').addEventListener('click',searchDestination);
 $('destinationInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchDestination()});
-$('clearRoute').addEventListener('click',()=>{destination=null;routeSteps=[];routeStepIndex=0;lastSpokenStep=-1;const src=navigationMap?.getSource('xantia-route');if(src)src.setData({type:'FeatureCollection',features:[]});$('navManeuver').textContent='SIN RUTA ACTIVA';$('navDistance').textContent='Elegí un destino'});
-$('toggle3D').addEventListener('click',()=>{map3D=!map3D;$('toggle3D').textContent=map3D?'VISTA 3D':'VISTA 2D';if(navigationMap)navigationMap.easeTo({pitch:map3D?55:0,duration:450})});
+
+
 
 buildGaugeTicks();updateSpeedGauge(0);
 function haversine(a,b){const R=6371000,p=Math.PI/180,dp=(b.lat-a.lat)*p,dl=(b.lon-a.lon)*p;const x=Math.sin(dp/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
