@@ -747,6 +747,58 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .speed{font-size:clamp(62px,16vw,112px)!important}
 }
 
+
+/* Lectura prioritaria del velocímetro: mayor tamaño y contraste */
+@media (orientation:landscape){
+ #dashboard .cockpit-readout{
+  width:min(78%,clamp(280px,38vw,460px))!important;
+  max-width:none!important;
+  height:min(94%,clamp(270px,70vh,460px))!important;
+  aspect-ratio:1/1;
+  padding:clamp(10px,1.5vw,20px)!important;
+  gap:clamp(5px,1vh,12px)!important;
+  background:linear-gradient(145deg,#061522ed,#0b1d2be8)!important;
+  border:1px solid #79e8f8aa!important;
+  box-shadow:0 14px 42px #000b,inset 0 1px #ffffff28,0 0 32px #32c9ed30!important;
+ }
+ #dashboard .speed-gauge{
+  width:min(100%,min(56vh,410px))!important;
+  max-height:78%!important;
+ }
+ #dashboard .speed{font-size:clamp(82px,14vh,158px)!important;line-height:.92!important}
+ #dashboard .odo-under{width:100%!important;max-width:100%!important;padding:clamp(5px,.8vh,10px) clamp(8px,1vw,14px)!important}
+ #dashboard .odo-stat .metric{font-size:clamp(19px,2.7vw,34px)!important}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #dashboard .cockpit-readout{
+  width:min(78%,clamp(255px,37vw,350px))!important;
+  height:min(94%,clamp(245px,78vh,350px))!important;
+  padding:7px!important;gap:2px!important
+ }
+ #dashboard .speed-gauge{width:min(100%,min(62vh,285px))!important;max-height:74%!important}
+ #dashboard .speed{font-size:clamp(76px,16vh,118px)!important}
+ #dashboard .odo-under{padding:2px 7px!important}
+ #dashboard .odo-stat .metric{font-size:clamp(17px,3.1vh,25px)!important}
+}
+@media (orientation:landscape) and (max-width:700px){
+ #dashboard .cockpit-readout{
+  width:min(80%,clamp(245px,43vw,330px))!important;
+  height:min(94%,clamp(235px,78vh,330px))!important;
+  max-width:none!important
+ }
+ #dashboard .speed-gauge{width:min(100%,min(58vh,260px))!important}
+ #dashboard .speed{font-size:clamp(70px,15vh,108px)!important}
+}
+@media (orientation:portrait){
+ #dashboard .cockpit-readout{
+  width:min(88vw,58vh,420px)!important;
+  height:min(88vw,58vh,420px)!important;
+  max-width:none!important
+ }
+ #dashboard .speed-gauge{width:min(100%,min(45vh,350px))!important}
+ #dashboard .speed{font-size:clamp(78px,17vw,140px)!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
