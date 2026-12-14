@@ -1330,6 +1330,10 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 #dashboard .cockpit-readout{transition:transform .55s cubic-bezier(.22,.75,.25,1),opacity .4s ease;will-change:transform,opacity}
 #dashboard.map-exploring .cockpit-readout{transform:translateX(-115%);opacity:0;pointer-events:none}
 @media(orientation:portrait){#dashboard .route-option .route-segments{max-height:90px}#dashboard .map-locate{top:8px}}
+
+/* Reloj 24 h y retorno automático del velocímetro tras explorar el mapa */
+#dashboard .cockpit-readout{transition:transform .55s cubic-bezier(.22,.75,.25,1),opacity .4s ease!important;will-change:transform,opacity}
+#dashboard.map-exploring .cockpit-readout{transform:translateX(-120%)!important;opacity:0!important;pointer-events:none!important}
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -1434,7 +1438,7 @@ function beginAutomaticTrip(timestamp){automaticTripStartedAt=timestamp;tripStop
 function finishAutomaticTrip(timestamp){if(automaticTripStartedAt===null)return;const durationSec=Math.max(1,Math.round((timestamp-automaticTripStartedAt)/1000));const distanceKm=Number((tripMeters/1000).toFixed(3));const averageKmh=durationSec>0?distanceKm*3600/durationSec:0;const record={tripId:'trip-'+getDeviceId()+'-'+automaticTripStartedAt,startedAt:new Date(automaticTripStartedAt).toISOString(),endedAt:new Date(timestamp).toISOString(),distanceKm,durationSec,averageKmh:Number(averageKmh.toFixed(1))};if(record.distanceKm>0){const queue=pendingTrips();queue.push(record);localStorage.setItem(PENDING_TRIPS_STORE,JSON.stringify(queue));flushPendingTrips()}automaticTripStartedAt=null;tripStopSince=null;tripMeters=0;renderTrip();toast('Viaje cerrado · registro enviado o pendiente de sincronizar')}
 function updateAutomaticTrip(kmh,timestamp,acceptedDist){if(automaticTripStartedAt===null){if(kmh>10)beginAutomaticTrip(timestamp);return}if(kmh<=1.5){if(tripStopSince===null)tripStopSince=timestamp;if(timestamp-tripStopSince>=120000){finishAutomaticTrip(timestamp);return}}else{tripStopSince=null}if(acceptedDist>0&&kmh>1.5)tripMeters+=acceptedDist;renderTrip()}
 
-function clock(){const d=new Date(),t=d.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'});$('clock').textContent=t;if($('clockSide'))$('clockSide').textContent=t}
+function clock(){const d=new Date(),t=d.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});$('clock').textContent=t;if($('clockSide'))$('clockSide').textContent=t}
 setInterval(clock,1000);clock();renderOdo();
 function speakWelcome(){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('La voz no está disponible en este navegador');return}
@@ -1541,7 +1545,8 @@ function initNavigationMap(){
   navigationMap.addLayer({id:'xantia-route-line',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#83efff','line-width':5,'line-opacity':.98}});
   const arrow=document.createElement('div');arrow.className='xantia-position-arrow';arrow.setAttribute('aria-label','Posición y rumbo del vehículo');
   vehicleMarker=new mapboxgl.Marker({element:arrow,anchor:'center',rotationAlignment:'map'}).setLngLat([-56.1645,-34.9011]).addTo(navigationMap);
-  navigationMap.on('dragstart',()=>{mapFollow=false;if(!navigationStarted)$('dashboard').classList.add('map-exploring');});
+  navigationMap.on('dragstart',()=>{mapFollow=false;if(!navigationStarted){clearTimeout(mapExploreTimer);$('dashboard').classList.add('map-exploring');}});
+   navigationMap.on('moveend',()=>{if(!navigationStarted&&$('dashboard').classList.contains('map-exploring'))restoreGaugeAfterMapPause();});
   navigationMap.on('click',event=>{if(event.originalEvent?.target?.closest?.('.map-locate,.route-picker,.nav-guidance'))return;setDestinationFromMap(event.lngLat);});
   if(currentPosition)updateNavigationPosition(currentPosition);
   if(routeAlternatives.length)drawRouteAlternatives();
@@ -1583,7 +1588,8 @@ function setMapPosition(lat,lon,heading){
   navigationMap.easeTo({center:[lon,lat],offset:[horizontalOffset,0],zoom:16.5,pitch:map3D?55:0,bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:450});
  }
 }
-let mapFollow=true;
+let mapFollow=true,mapExploreTimer=null;
+function restoreGaugeAfterMapPause(){clearTimeout(mapExploreTimer);mapExploreTimer=setTimeout(()=>{$('dashboard').classList.remove('map-exploring');mapExploreTimer=null},5000)}
 function updateNavigationPosition(p){
  currentPosition=p;if(!navigationMap)return;
  if(navigationMap.isStyleLoaded())setMapPosition(p.lat,p.lon,p.heading);
