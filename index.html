@@ -1642,7 +1642,7 @@ function routeCostInfo(route){
  const names=steps.map(step=>String(step.name||'')).filter(Boolean);
  const toll=names.find(name=>/peaje|toll|plaza de cobro|cabina de cobro/i.test(name));
  const border=names.find(name=>/frontera|aduana|paso internacional|puente internacional|border crossing/i.test(name));
- return {toll:toll?'Posible peaje: '+toll:'Sin datos del proveedor',border:border?'Posible cruce: '+border:'Sin datos del proveedor'};
+ return {toll:toll?'Posible peaje: '+toll:'No informado · verificar',border:border?'Posible cruce: '+border:'No informado · verificar'};
 }
 function routeSummary(route){
  const steps=(route.legs||[]).flatMap(leg=>leg.steps||[]);
