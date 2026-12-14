@@ -703,6 +703,24 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .speed{font-size:clamp(70px,18vw,145px)!important}
 }
 
+
+
+/* Navegación: indicaciones en el borde izquierdo de la zona visible del mapa */
+#dashboard .map-column .nav-guidance{display:none;position:absolute;z-index:8;left:47%;top:50%;transform:translateY(-50%);width:min(48%,360px);min-height:0;align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:9px;padding:clamp(9px,1.2vw,16px);border:1px solid #72dff077;border-radius:13px;background:linear-gradient(120deg,#07131def,#0b1d2bd9);box-shadow:0 8px 28px #0009,inset 0 1px #ffffff16;backdrop-filter:blur(9px);pointer-events:auto}
+#dashboard .map-column.route-active .nav-guidance{display:flex}
+#dashboard .nav-guidance-copy{display:flex;flex-direction:column;gap:5px;min-width:0;width:100%}
+#dashboard #navManeuver{font-size:clamp(9px,1vw,13px);font-weight:850;line-height:1.35;letter-spacing:.08em;color:#eafaff}
+#dashboard #navDistance{font-size:clamp(10px,1.1vw,14px);font-weight:650;color:#8de9f4}
+#dashboard #finishRoute{width:100%;padding:7px 9px;border:1px solid #e58a73;border-radius:8px;background:linear-gradient(110deg,#48231f,#261b20);color:#ffe4dc;font-size:clamp(8px,.85vw,11px);font-weight:850;letter-spacing:.1em}
+#dashboard #finishRoute[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .map-column .nav-guidance{top:52%;padding:6px 8px;gap:5px}
+ #dashboard #finishRoute{padding:5px 6px}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #dashboard .map-column .nav-guidance{left:47%;width:50%;padding:7px;gap:5px}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -731,7 +749,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
    <div class="cockpit-readout"><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="gauge-caption">GPS SPEED</div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="odo-under"><div class="odo-stat"><div class="eyebrow">KILOMETRAJE TOTAL DEL VEHÍCULO</div><div class="metric" id="odo">000000 <span class="unit">km</span></div></div><div class="odo-divider"></div><div class="odo-stat"><div class="eyebrow">VIAJE ACTUAL</div><div class="metric" id="trip">0.0 <span class="unit">km</span></div></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
    <button class="destination-launcher" id="openDestinationSearch" type="button" aria-label="Buscar destino">⌕ <span>BUSCAR DESTINO</span></button>
    <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div>
-   <div class="nav-guidance"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong></div>
+   <div class="nav-guidance"><div class="nav-guidance-copy"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong></div><button id="finishRoute" type="button" hidden>FINALIZAR RUTA</button></div>
    <div class="map-foot"><span id="mapCoordinates">GPS · SIN POSICIÓN</span></div></div>
   </main>
   
@@ -929,6 +947,20 @@ async function searchDestination(){
   if(!$('destinationResults').children.length)$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados en Uruguay</button>';
  }catch(e){$('destinationResults').innerHTML='<button type="button" disabled>Error de búsqueda Mapbox. Revisá el token y la conexión.</button>';console.warn('Mapbox Geocoding:',e)}
 }
+function clearRoute(){
+ const source=navigationMap?.getSource('xantia-route');
+ if(source)source.setData({type:'FeatureCollection',features:[]});
+ routeSteps=[];routeStepIndex=0;lastSpokenStep=-1;routeLine=null;destination=null;
+ const column=document.querySelector('.center-panel .map-column');
+ if(column)column.classList.remove('route-active');
+ const button=$('finishRoute');if(button)button.hidden=true;
+ $('navManeuver').textContent='SIN RUTA ACTIVA';
+ $('navDistance').textContent='Elegí un destino';
+ if('speechSynthesis'in window)speechSynthesis.cancel();
+ toast('Ruta finalizada · resaltado eliminado');
+}
+$('finishRoute').addEventListener('click',clearRoute);
+
 async function calculateRoute(){
  if(!currentPosition){toast('Esperando una posición GPS válida');return}if(!destination)return;
  if(!mapboxToken){toast('Configurá primero el token público de Mapbox');return}
@@ -938,6 +970,7 @@ async function calculateRoute(){
   const url='https://api.mapbox.com/directions/v5/mapbox/driving/'+coords+'?overview=full&geometries=geojson&steps=true&language=es&access_token='+encodeURIComponent(mapboxToken);
   const r=await fetch(url);if(!r.ok)throw new Error('routing '+r.status);const j=await r.json();if(j.code!=='Ok'||!j.routes?.length)throw new Error('no route');
   const route=j.routes[0];routeSteps=route.legs.flatMap(l=>l.steps);routeStepIndex=0;lastSpokenStep=-1;routeLine=route.geometry;
+  const mapColumn=document.querySelector('.center-panel .map-column');if(mapColumn)mapColumn.classList.add('route-active');$('finishRoute').hidden=false;
   const src=navigationMap?.getSource('xantia-route');if(src)src.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:route.geometry,properties:{}}]});
   $('navManeuver').textContent='RUTA LISTA · '+maneuverText(routeSteps[0]?.maneuver||{}).toUpperCase();$('navDistance').textContent=(route.distance/1000).toFixed(1)+' km · '+Math.round(route.duration/60)+' min';
   if(navigationMap){const b=new mapboxgl.LngLatBounds();route.geometry.coordinates.forEach(c=>b.extend(c));navigationMap.fitBounds(b,{padding:45,duration:900,pitch:map3D?42:0});}
