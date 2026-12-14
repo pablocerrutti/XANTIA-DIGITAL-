@@ -1232,6 +1232,43 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .odo-lcd{width:clamp(135px,35vw,165px)!important}
  #dashboard .lcd-value{font-size:clamp(17px,4vw,25px)!important}
 }
+
+/* Navegación: maniobra y distancia grandes, ancladas al ángulo inferior derecho del mapa */
+#dashboard .map-column .nav-guidance{
+ display:none;position:absolute;z-index:12;right:12px;left:auto;top:auto;bottom:14px;
+ transform:none;width:clamp(190px,29%,330px);min-height:0;padding:12px;
+ align-items:stretch;justify-content:flex-start;flex-direction:column;gap:10px;
+ border:1px solid #78e7ff88;border-radius:14px;
+ background:linear-gradient(135deg,#07131deF,#0a1c2be8);
+ box-shadow:0 10px 32px #000b,inset 0 1px #ffffff20;
+ backdrop-filter:blur(10px);pointer-events:auto
+}
+#dashboard .map-column.route-active .nav-guidance{display:flex}
+#dashboard .nav-guidance-main{display:flex;align-items:center;gap:12px;min-width:0}
+#dashboard .nav-arrow{width:clamp(54px,6vw,76px);height:clamp(54px,6vw,76px);flex:0 0 auto;
+ display:grid;place-items:center;border-radius:13px;
+ color:#07131b;background:linear-gradient(145deg,#a8f5ff,#48c9e8);
+ font-size:clamp(38px,5vw,58px);font-weight:950;line-height:1;
+ text-shadow:0 1px #fff8;box-shadow:0 0 22px #4bd8f077,inset 0 2px #ffffffaa}
+#dashboard .nav-guidance-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+#dashboard #navManeuver{font-size:clamp(9px,1vw,12px);font-weight:850;line-height:1.25;letter-spacing:.06em;color:#eafaff}
+#dashboard #navDistance{font-size:clamp(30px,4vw,48px);font-weight:900;line-height:.95;letter-spacing:-.04em;color:#8de9f4;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dashboard #navDistance small{font-size:.36em;letter-spacing:.08em;color:#d5f7ff;margin-left:4px}
+#dashboard #finishRoute{width:100%;padding:9px 10px;border:1px solid #ff887d;border-radius:9px;
+ background:linear-gradient(110deg,#55231f,#29191c);color:#ffe8e3;font-size:clamp(9px,.9vw,11px);
+ font-weight:900;letter-spacing:.1em}
+#dashboard #finishRoute[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .map-column .nav-guidance{right:7px;bottom:7px;padding:7px;gap:6px;width:clamp(165px,27%,250px)}
+ #dashboard .nav-arrow{width:44px;height:44px;font-size:34px}
+ #dashboard #navDistance{font-size:clamp(25px,4vh,34px)}
+ #dashboard #finishRoute{padding:6px}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #dashboard .map-column .nav-guidance{right:6px;left:auto;width:min(58%,240px);padding:7px}
+ #dashboard .nav-arrow{width:42px;height:42px;font-size:32px}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -1260,7 +1297,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
    <div class="cockpit-readout"><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="odo-lcd" aria-label="Pantalla de odómetro"><div class="lcd-row"><span class="lcd-label">ODO</span><div class="lcd-value" id="odo">000000 <span class="lcd-unit">km</span></div></div><div class="lcd-separator"></div><div class="lcd-row"><span class="lcd-label">TRIP</span><div class="lcd-value" id="trip">0.0 <span class="lcd-unit">km</span></div></div></div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
    <button class="destination-launcher" id="openDestinationSearch" type="button" aria-label="Buscar destino">⌕ <span>BUSCAR DESTINO</span></button>
    <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div>
-   <div class="nav-guidance"><div class="nav-guidance-copy"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong></div><button id="finishRoute" type="button" hidden>FINALIZAR RUTA</button></div>
+   <div class="nav-guidance"><div class="nav-guidance-main"><div class="nav-arrow" id="navArrow" aria-hidden="true">↑</div><div class="nav-guidance-copy"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">--</strong></div></div><button id="finishRoute" type="button" hidden>✕ CANCELAR NAVEGACIÓN</button></div>
    <div class="map-foot"><span id="mapCoordinates">GPS · SIN POSICIÓN</span></div></div>
   </main>
   
@@ -1448,6 +1485,25 @@ function updateNavigationPosition(p){
 }
 function announceTurn(text){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-UY';u.rate=.94;u.pitch=1;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
 function maneuverText(m){const t=m.type||'',mod=m.modifier||'';if(t==='arrive')return'Llegaste a tu destino';if(t==='depart')return'Comenzá a circular';if(t==='roundabout'||t==='rotary')return'En la rotonda, tomá la salida '+(m.exit||'indicada');if(t==='merge')return'Incorporate '+mod;if(t==='on ramp')return'Tomá la rampa '+mod;if(t==='off ramp')return'Salí por la rampa '+mod;if(t==='fork')return'Mantenete '+mod;if(t==='end of road')return'Al final de la calle, girá '+mod;if(t==='turn'||t==='continue'||t==='new name'||t==='notification')return t==='continue'?'Seguí derecho':(mod==='uturn'?'Hacé un retorno':'Girás '+(mod||'según indicación'));return'Continuá por la ruta';}
+function maneuverArrow(m){
+ const type=String(m.type||'').toLowerCase(),mod=String(m.modifier||'').toLowerCase();
+ if(type==='arrive')return'◎';
+ if(type==='roundabout'||type==='rotary')return'⟲';
+ if(mod.includes('uturn'))return'↶';
+ if(mod.includes('sharp left'))return'⬅';
+ if(mod.includes('sharp right'))return'➡';
+ if(mod.includes('slight left'))return'↖';
+ if(mod.includes('slight right'))return'↗';
+ if(mod.includes('left'))return'↰';
+ if(mod.includes('right'))return'↱';
+ if(type==='merge'||type==='on ramp'||type==='off ramp')return'↗';
+ return'↑';
+}
+function showNavDistance(meters){
+ const value=meters>999?(meters/1000).toFixed(1):String(Math.max(0,Math.round(meters)));
+ const unit=meters>999?'km':'m';
+ $('navDistance').innerHTML=value+' <small>'+unit+'</small>';
+}
 function advanceNavigationStep(p){
  if(!routeSteps.length)return;
  let step=routeSteps[Math.min(routeStepIndex,routeSteps.length-1)],loc=step.maneuver&&step.maneuver.location;
@@ -1455,7 +1511,7 @@ function advanceNavigationStep(p){
  if(routeStepIndex===0&&step.maneuver.type==='depart'&&distance<45&&routeSteps.length>1){routeStepIndex=1;step=routeSteps[routeStepIndex];loc=step.maneuver&&step.maneuver.location;distance=loc?Math.max(0,Math.round(haversine({lat:p.lat,lon:p.lon},{lat:loc[1],lon:loc[0]}))):0;}
  if(distance<38&&routeStepIndex<routeSteps.length-1){routeStepIndex++;step=routeSteps[routeStepIndex];loc=step.maneuver&&step.maneuver.location;distance=loc?Math.max(0,Math.round(haversine({lat:p.lat,lon:p.lon},{lat:loc[1],lon:loc[0]}))):0;}
  if(distance<=350&&lastSpokenStep!==routeStepIndex){lastSpokenStep=routeStepIndex;announceTurn(maneuverText(step.maneuver));}
- $('navManeuver').textContent=maneuverText(step.maneuver).toUpperCase();$('navDistance').textContent=distance>999?(distance/1000).toFixed(1)+' km':distance+' m';
+ $('navManeuver').textContent=maneuverText(step.maneuver).toUpperCase();$('navArrow').textContent=maneuverArrow(step.maneuver);showNavDistance(distance);
 }
 async function searchDestination(){
  const q=$('destinationInput').value.trim();if(q.length<3){toast('Escribí un destino más completo');return}
@@ -1478,7 +1534,7 @@ function clearRoute(){
  if(column)column.classList.remove('route-active');
  const button=$('finishRoute');if(button)button.hidden=true;
  $('navManeuver').textContent='SIN RUTA ACTIVA';
- $('navDistance').textContent='Elegí un destino';
+ $('navArrow').textContent='↑';$('navDistance').textContent='--';
  if('speechSynthesis'in window)speechSynthesis.cancel();
  toast('Ruta finalizada · resaltado eliminado');
 }
@@ -1495,7 +1551,7 @@ async function calculateRoute(){
   const route=j.routes[0];routeSteps=route.legs.flatMap(l=>l.steps);routeStepIndex=0;lastSpokenStep=-1;routeLine=route.geometry;
   const mapColumn=document.querySelector('.center-panel .map-column');if(mapColumn)mapColumn.classList.add('route-active');$('finishRoute').hidden=false;
   const src=navigationMap?.getSource('xantia-route');if(src)src.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:route.geometry,properties:{}}]});
-  $('navManeuver').textContent='RUTA LISTA · '+maneuverText(routeSteps[0]?.maneuver||{}).toUpperCase();$('navDistance').textContent=(route.distance/1000).toFixed(1)+' km · '+Math.round(route.duration/60)+' min';
+  $('navManeuver').textContent=maneuverText(routeSteps[0]?.maneuver||{}).toUpperCase();$('navArrow').textContent=maneuverArrow(routeSteps[0]?.maneuver||{});showNavDistance(routeSteps[0]?.distance||route.distance);
   if(navigationMap){const b=new mapboxgl.LngLatBounds();route.geometry.coordinates.forEach(c=>b.extend(c));navigationMap.fitBounds(b,{padding:45,duration:900,pitch:map3D?42:0});}
   const waze=$('wazeLink');if(waze)waze.href='https://waze.com/ul?ll='+destination.lat+','+destination.lon+'&navigate=yes';
   toast('Recorrido calculado');announceTurn('Ruta calculada. '+(routeSteps[0]?maneuverText(routeSteps[0].maneuver):'Comenzá a circular'));
