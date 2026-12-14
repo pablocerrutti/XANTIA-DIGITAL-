@@ -414,6 +414,12 @@ body{background:#080d12;color:#f4f7f9}
 .map-frame{flex:1;min-height:100px;max-height:none;width:100%;border:1px solid #426276;border-radius:15px;overflow:hidden;background:#0a131b;box-shadow:0 0 22px #0008}
 .map-frame{position:relative;isolation:isolate}
 #navigationMap{width:100%;height:100%;min-height:0}
+#dashboard .map-locate{position:absolute;z-index:12;top:42px;right:12px;width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid #79e8ff99;border-radius:12px;background:#071722ef;color:#9df1ff;font-size:23px;box-shadow:0 5px 18px #0009,0 0 16px #39d9f533;backdrop-filter:blur(8px)}
+#dashboard .map-locate:active{transform:scale(.94)}
+#dashboard .map-tap-hint{position:absolute;z-index:6;left:12px;bottom:12px;max-width:55%;padding:7px 10px;border:1px solid #5a9bb277;border-radius:9px;background:#071722d9;color:#d8f7ff;font-size:10px;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(8px)}
+#dashboard .route-option .route-extra{font-size:10px;line-height:1.35;color:#9ce7c0;white-space:normal}
+#dashboard .route-option .route-extra.cost{color:#e9c58b}
+#dashboard .destination-marker{width:22px;height:22px;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#f06b55;box-shadow:0 0 0 5px #f06b5533,0 0 18px #f06b55aa}
 .mapboxgl-canvas{outline:none}
 .mapboxgl-ctrl-attrib{font-size:8px!important;background:#07111dcc!important;color:#b8d7e4!important}
 .mapboxgl-ctrl-attrib a{color:#8de9f4!important}
@@ -1330,7 +1336,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
   <main class="panel center-panel">
    <div class="cockpit-readout"><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="odo-lcd" aria-label="Pantalla de odómetro"><div class="lcd-row"><span class="lcd-label">ODO</span><div class="lcd-value" id="odo">000000 <span class="lcd-unit">km</span></div></div><div class="lcd-separator"></div><div class="lcd-row"><span class="lcd-label">TRIP</span><div class="lcd-value" id="trip">0.0 <span class="lcd-unit">km</span></div></div></div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
    <button class="destination-launcher" id="openDestinationSearch" type="button" aria-label="Buscar destino">⌕ <span>BUSCAR DESTINO</span></button>
-   <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div>
+   <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div><button class="map-locate" id="mapLocateButton" type="button" title="Volver a mi posición GPS" aria-label="Volver a mi posición GPS">◎</button><div class="map-tap-hint" id="mapTapHint">TOCÁ EL MAPA PARA FIJAR UN DESTINO</div>
    <div class="nav-guidance"><div class="nav-guidance-main"><div class="nav-arrow" id="navArrow" aria-hidden="true">↑</div><div class="nav-guidance-copy"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">--</strong></div></div><button id="finishRoute" type="button" hidden>✕ CANCELAR NAVEGACIÓN</button></div>
    <section class="route-picker" id="routePicker" aria-label="Alternativas de recorrido" hidden>
     <header class="route-picker-head"><div><span class="route-kicker">PLANIFICACIÓN DEL VIAJE</span><strong id="routePickerTitle">ALTERNATIVAS DE RUTA</strong><small id="routePickerCount">Compará los recorridos disponibles</small></div><button type="button" id="closeRoutePicker" aria-label="Cerrar alternativas">✕</button></header>
@@ -1488,7 +1494,7 @@ function updateSpeedGauge(value){
  const needle=$('speedNeedle');if(needle)needle.style.transform='rotate('+(-135+ratio*270)+'deg)';
  const needleLine=document.querySelector('#speedNeedle .needle');if(needleLine){needleLine.style.setProperty('--needle-color',color);needleLine.style.background='linear-gradient(180deg,'+color+' 0%,'+color+' 100%)';needleLine.style.boxShadow='0 0 13px '+color}
 }
-let navigationMap=null,vehicleMarker=null,routeLayerAdded=false,currentPosition=null,destination=null,routeSteps=[],routeStepIndex=0,routeLine=null,lastSpokenStep=-1,map3D=true,routeAlternatives=[],selectedRouteIndex=0,navigationStarted=false;
+let navigationMap=null,vehicleMarker=null,destinationMarker=null,routeLayerAdded=false,currentPosition=null,destination=null,routeSteps=[],routeStepIndex=0,routeLine=null,lastSpokenStep=-1,map3D=true,routeAlternatives=[],selectedRouteIndex=0,navigationStarted=false;
 const routeProfile='driving';
 function updateMapNetworkStatus(){
  const label=$('mapLive');if(!label)return;
@@ -1514,6 +1520,8 @@ function initNavigationMap(){
   navigationMap.addLayer({id:'xantia-route-line',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#83efff','line-width':5,'line-opacity':.98}});
   const arrow=document.createElement('div');arrow.className='xantia-position-arrow';arrow.setAttribute('aria-label','Posición y rumbo del vehículo');
   vehicleMarker=new mapboxgl.Marker({element:arrow,anchor:'center',rotationAlignment:'map'}).setLngLat([-56.1645,-34.9011]).addTo(navigationMap);
+  navigationMap.on('dragstart',()=>{mapFollow=false;});
+  navigationMap.on('click',event=>{if(event.originalEvent?.target?.closest?.('.map-locate,.route-picker,.nav-guidance'))return;setDestinationFromMap(event.lngLat);});
   if(currentPosition)updateNavigationPosition(currentPosition);
   if(routeAlternatives.length)drawRouteAlternatives();
   if(navigationStarted&&routeLine){const active=navigationMap.getSource('xantia-route');if(active)active.setData({type:'FeatureCollection',features:[{type:'Feature',geometry:routeLine,properties:{}}]});}
@@ -1521,6 +1529,29 @@ function initNavigationMap(){
  });
  navigationMap.on('idle',()=>{if(navigator.onLine)$('mapLive').textContent='● MAPBOX · MAPA CARGADO'});
  navigationMap.on('error',event=>{if(!navigator.onLine)$('mapLive').textContent='● SIN INTERNET · MAPA EN CACHÉ SI ESTÁ DISPONIBLE';else $('mapLive').textContent='● MAPBOX · ERROR DE CARGA';if(event.error)console.warn('Mapbox:',event.error.message)});
+}
+function recenterMapOnGps(){
+ if(!currentPosition){toast('Esperando una posición GPS válida');return}
+ mapFollow=true;
+ if(navigationMap&&navigationMap.isStyleLoaded()){
+  navigationMap.easeTo({center:[currentPosition.lon,currentPosition.lat],offset:[Math.round((navigationMap.getContainer().clientWidth||0)*.24),0],zoom:16.5,pitch:map3D?55:0,duration:650});
+  setMapPosition(currentPosition.lat,currentPosition.lon,currentPosition.heading);
+ }
+ toast('Mapa centrado en tu posición GPS');
+}
+$('mapLocateButton').addEventListener('click',recenterMapOnGps);
+function setDestinationFromMap(point){
+ if(!point||!Number.isFinite(point.lng)||!Number.isFinite(point.lat))return;
+ mapFollow=false;
+ destination={lon:point.lng,lat:point.lat,label:'Punto marcado en el mapa'};
+ if(destinationMarker)destinationMarker.setLngLat([point.lng,point.lat]);
+ else{
+  const el=document.createElement('div');el.className='destination-marker';el.setAttribute('aria-label','Destino seleccionado');
+  destinationMarker=new mapboxgl.Marker({element:el,anchor:'bottom'}).setLngLat([point.lng,point.lat]).addTo(navigationMap);
+ }
+ const waze=$('wazeLink');if(waze)waze.href='https://waze.com/ul?ll='+point.lat+','+point.lng+'&navigate=yes';
+ toast('Destino marcado · calculando distancia y alternativas');
+ calculateRoute();
 }
 function setMapPosition(lat,lon,heading){
  if(!navigationMap||!navigationMap.isStyleLoaded())return;
@@ -1587,6 +1618,7 @@ function clearRoute(showMessage=true){
  const optionsSource=navigationMap?.getSource('xantia-route-options');
  if(optionsSource)optionsSource.setData({type:'FeatureCollection',features:[]});
  routeSteps=[];routeStepIndex=0;lastSpokenStep=-1;routeLine=null;routeAlternatives=[];selectedRouteIndex=0;navigationStarted=false;destination=null;
+ if(destinationMarker){destinationMarker.remove();destinationMarker=null;}
  const column=document.querySelector('.center-panel .map-column');
  if(column)column.classList.remove('route-active');
  const button=$('finishRoute');if(button)button.hidden=true;
@@ -1604,6 +1636,14 @@ function routeDuration(seconds){
  if(mins<60)return mins+' min';
  return Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0')+' min';
 }
+function routeFuelLiters(route){return Math.max(0,Number(route.distance)||0)/1000/11.5;}
+function routeCostInfo(route){
+ const steps=(route.legs||[]).flatMap(leg=>leg.steps||[]);
+ const names=steps.map(step=>String(step.name||'')).filter(Boolean);
+ const toll=names.find(name=>/peaje|toll|plaza de cobro|cabina de cobro/i.test(name));
+ const border=names.find(name=>/frontera|aduana|paso internacional|puente internacional|border crossing/i.test(name));
+ return {toll:toll?'Posible peaje: '+toll:'Sin datos del proveedor',border:border?'Posible cruce: '+border:'Sin datos del proveedor'};
+}
 function routeSummary(route){
  const steps=(route.legs||[]).flatMap(leg=>leg.steps||[]);
  const first=steps.find(step=>step.maneuver&&step.maneuver.type!=='depart');
@@ -1619,8 +1659,11 @@ function renderRouteOptions(){
   const button=document.createElement('button');button.type='button';button.className='route-option'+(index===selectedRouteIndex?' selected':'');button.setAttribute('aria-pressed',index===selectedRouteIndex?'true':'false');
   const km=(route.distance/1000).toFixed(1);
   const label=index===0?'RUTA PRINCIPAL':'ALTERNATIVA '+(index);
-  button.innerHTML='<span class="route-radio">'+(index===selectedRouteIndex?'✓':String(index+1))+'</span><span class="route-info"><span class="route-name">'+label+'</span><span class="route-summary"></span></span><span class="route-metrics"><strong class="route-km">'+km+' km</strong><span class="route-time">'+routeDuration(route.duration)+'</span></span>';
+  const fuel=routeFuelLiters(route).toFixed(1),costs=routeCostInfo(route);
+  button.innerHTML='<span class="route-radio">'+(index===selectedRouteIndex?'✓':String(index+1))+'</span><span class="route-info"><span class="route-name">'+label+'</span><span class="route-summary"></span><span class="route-extra">⛽ Combustible estimado: '+fuel+' litros (11,5 km/l)</span><span class="route-extra cost toll-info"></span><span class="route-extra cost border-info"></span></span><span class="route-metrics"><strong class="route-km">'+km+' km</strong><span class="route-time">'+routeDuration(route.duration)+'</span></span>';
   button.querySelector('.route-summary').textContent=routeSummary(route);
+  button.querySelector('.toll-info').textContent='Peajes: '+costs.toll;
+  button.querySelector('.border-info').textContent='Frontera: '+costs.border;
   button.addEventListener('click',()=>selectRouteAlternative(index));
   host.appendChild(button);
  });
