@@ -847,6 +847,117 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .speed-gauge{width:92%!important;max-width:92%!important;max-height:83%!important}
 }
 
+
+
+/* HUD limpio · esfera integrada al mapa con resplandor verde */
+#dashboard .cockpit-readout{
+ position:absolute!important;
+ z-index:4!important;
+ inset:0 auto 0 0!important;
+ width:min(58%,900px)!important;
+ max-width:none!important;
+ height:100%!important;
+ aspect-ratio:auto!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:clamp(5px,1vh,13px)!important;
+ padding:0 clamp(5px,1vw,14px)!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+ transform:none!important;
+ pointer-events:none!important;
+}
+#dashboard .cockpit-readout:before,
+#dashboard .cockpit-readout:after{display:none!important;content:none!important}
+#dashboard .speed-gauge{
+ position:relative!important;
+ width:min(54vw,68vh,690px)!important;
+ max-width:100%!important;
+ max-height:68vh!important;
+ aspect-ratio:1/1!important;
+ flex:0 1 auto!important;
+ border:0!important;
+ border-radius:50%!important;
+ background:radial-gradient(circle at 50% 43%,#142a39 0%,#0a1722 57%,#06101a 76%,transparent 100%)!important;
+ box-shadow:0 0 0 1px #8de9f422,0 0 32px #35c9e51b,inset 0 0 36px #0009!important;
+ overflow:visible!important;
+}
+#dashboard .speed-gauge:before{
+ content:""!important;
+ position:absolute!important;
+ inset:8%!important;
+ border:1px solid #82e8f533!important;
+ border-radius:50%!important;
+ background:radial-gradient(circle at 50% 38%,#203d50 0%,#0c1b28 67%,#07121c 100%)!important;
+ box-shadow:inset 0 0 34px #000b!important;
+}
+#dashboard .speed-gauge:after{
+ content:""!important;
+ display:block!important;
+ position:absolute!important;
+ z-index:-1!important;
+ left:12%!important;
+ right:12%!important;
+ bottom:-7%!important;
+ height:19%!important;
+ border-radius:50%!important;
+ background:radial-gradient(ellipse at center,#35f28a66 0%,#25d9772b 38%,#20c96c0c 67%,transparent 78%)!important;
+ filter:blur(13px)!important;
+ pointer-events:none!important;
+}
+#dashboard .speed-gauge>*{z-index:1}
+#dashboard .speed{font-size:clamp(86px,15vh,190px)!important;line-height:.92!important}
+#dashboard .odo-under{
+ width:min(88%,560px)!important;
+ max-width:560px!important;
+ background:linear-gradient(90deg,transparent,#07131bbd 18%,#07131bbd 82%,transparent)!important;
+ border:0!important;
+ border-top:1px solid #65d99135!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ padding:clamp(4px,.8vh,9px) clamp(8px,1.2vw,16px)!important;
+}
+#dashboard .odo-stat .eyebrow{font-size:clamp(8px,.78vw,11px)!important}
+#dashboard .odo-stat .metric{font-size:clamp(19px,2.6vw,34px)!important}
+#dashboard .gps-state{color:#83e8a8!important;text-shadow:0 0 12px #35e87944!important}
+#dashboard .map-column{
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ border:0!important;
+ border-radius:0!important;
+ background:#07111b!important;
+}
+#dashboard .map-column:after{
+ background:linear-gradient(90deg,#06111b80 0%,#06111b36 24%,transparent 58%,#06111b25 100%),linear-gradient(0deg,#06111b90 0%,transparent 30%,#06111b20 100%)!important;
+}
+#navigationMap{opacity:1!important}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .cockpit-readout{width:58%!important;padding:0 4px!important;gap:2px!important}
+ #dashboard .speed-gauge{width:min(55vw,66vh,480px)!important;max-height:66vh!important}
+ #dashboard .speed{font-size:clamp(58px,13vh,112px)!important}
+ #dashboard .odo-under{width:90%!important;padding:2px 7px!important}
+ #dashboard .odo-stat .metric{font-size:clamp(16px,2.8vh,24px)!important}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #dashboard .cockpit-readout{width:61%!important}
+ #dashboard .speed-gauge{width:min(57vw,65vh,390px)!important;max-height:65vh!important}
+ #dashboard .speed{font-size:clamp(50px,12vh,94px)!important}
+ #dashboard .odo-under{width:96%!important}
+}
+@media(orientation:portrait){
+ #dashboard .cockpit-readout{inset:0 0 auto!important;width:100%!important;height:62%!important;justify-content:center!important}
+ #dashboard .speed-gauge{width:min(76vw,52vh,420px)!important;max-height:52vh!important}
+ #dashboard .speed{font-size:clamp(68px,17vw,140px)!important}
+ #dashboard .odo-under{width:min(88%,560px)!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
