@@ -1337,43 +1337,43 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 
 /* Indicador vertical de combustible en el marco derecho */
 #dashboard{position:relative}
-#dashboard .main-grid{padding-right:42px}
-#dashboard .bottom{padding-right:42px}
+#dashboard .map-column{position:relative;isolation:isolate}
 #dashboard .fuel-gauge{
- position:absolute;z-index:18;right:5px;top:23%;bottom:19%;width:34px;
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
- padding:7px 4px;border:1px solid #476b5a;border-radius:10px;
- background:linear-gradient(180deg,#101d20ed,#081116f2);
- box-shadow:inset 0 0 12px #000a,0 0 12px #0008;pointer-events:none
+ position:absolute;z-index:12;right:12px;top:19%;bottom:17%;width:52px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ padding:10px 7px;border:1px solid #648b70aa;border-radius:13px;
+ background:linear-gradient(180deg,#101d20c9,#081116d9);
+ box-shadow:inset 0 0 16px #0009,0 0 16px #0008;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);pointer-events:none
 }
-#dashboard .fuel-gauge-title,#dashboard .fuel-gauge-max{font-size:8px;font-weight:800;letter-spacing:.08em;color:#a9c3b4}
-#dashboard .fuel-gauge-icon{font-size:17px;line-height:1;color:#83efa7;text-shadow:0 0 9px currentColor}
-#dashboard .fuel-segments{flex:1;min-height:0;width:100%;display:flex;flex-direction:column-reverse;gap:3px;padding:3px 2px}
-#dashboard .fuel-segment{display:block;flex:1;min-height:4px;border:1px solid #54705e66;border-radius:2px;background:#14231c;box-shadow:inset 0 1px 2px #0008}
-#dashboard .fuel-segment.filled{background:linear-gradient(90deg,#267b45,#83efa7);border-color:#8af0a8;box-shadow:0 0 6px #47df7a66,inset 0 1px #caffd5}
-#dashboard .fuel-segment.reserve{background:linear-gradient(90deg,#a87512,#ffd34e);border-color:#ffe28b;box-shadow:0 0 7px #ffd34e88,inset 0 1px #fff2b4}
-#dashboard .fuel-reserve-label{font-size:6px;font-weight:900;letter-spacing:.03em;color:#8af0a8;writing-mode:vertical-rl;transform:rotate(180deg)}
-#dashboard .fuel-gauge.fuel-reserve{border-color:#e5b53f;box-shadow:inset 0 0 14px #000a,0 0 14px #d99b2e55}
+#dashboard .fuel-gauge-title,#dashboard .fuel-gauge-max{font-size:11px;font-weight:900;letter-spacing:.08em;color:#c3d9ca}
+#dashboard .fuel-gauge-icon{font-size:23px;line-height:1;color:#83efa7;text-shadow:0 0 10px currentColor}
+#dashboard .fuel-segments{flex:1;min-height:0;width:100%;display:flex;flex-direction:column-reverse;gap:4px;padding:4px 3px}
+#dashboard .fuel-segment{display:block;flex:1;min-height:5px;border:1px solid #54705e88;border-radius:3px;background:#14231c;box-shadow:inset 0 1px 2px #0008}
+#dashboard .fuel-segment.filled{background:linear-gradient(90deg,#267b45,#83efa7);border-color:#8af0a8;box-shadow:0 0 7px #47df7a77,inset 0 1px #caffd5}
+#dashboard .fuel-segment.reserve{background:linear-gradient(90deg,#a87512,#ffd34e);border-color:#ffe28b;box-shadow:0 0 8px #ffd34e99,inset 0 1px #fff2b4}
+#dashboard .fuel-reserve-label{font-size:9px;font-weight:900;letter-spacing:.04em;color:#8af0a8;writing-mode:vertical-rl;transform:rotate(180deg)}
+#dashboard .fuel-gauge.fuel-reserve{border-color:#e5b53f;box-shadow:inset 0 0 16px #000a,0 0 16px #d99b2e66}
 #dashboard .fuel-gauge.fuel-reserve .fuel-reserve-label{color:#ffd34e}
 #dashboard .odo-lcd .lcd-row{min-height:clamp(14px,2.4vh,20px)!important}
 #dashboard .odo-lcd .lcd-label{font-size:clamp(6px,.65vw,8px)!important}
 #dashboard .odo-lcd .lcd-value{font-size:clamp(10px,1.45vh,15px)!important}
 @media(orientation:landscape) and (max-height:430px){
- #dashboard .fuel-gauge{top:21%;bottom:17%;width:29px;gap:3px;padding:4px 3px}
- #dashboard .fuel-gauge-title,#dashboard .fuel-gauge-max{font-size:7px}
- #dashboard .fuel-gauge-icon{font-size:14px}
- #dashboard .fuel-reserve-label{font-size:5px}
+ #dashboard .fuel-gauge{top:17%;bottom:14%;width:45px;right:8px;gap:4px;padding:6px 5px}
+ #dashboard .fuel-gauge-title,#dashboard .fuel-gauge-max{font-size:9px}
+ #dashboard .fuel-gauge-icon{font-size:19px}
+ #dashboard .fuel-reserve-label{font-size:7px}
  #dashboard .odo-lcd .lcd-row{min-height:12px!important}
  #dashboard .odo-lcd .lcd-value{font-size:10px!important}
 }
 @media(orientation:portrait){
- #dashboard .fuel-gauge{top:18%;bottom:17%;right:4px;width:31px}
- #dashboard .main-grid{padding-right:37px}
- #dashboard .bottom{padding-right:37px}
+ #dashboard .fuel-gauge{top:18%;bottom:17%;right:7px;width:43px;gap:5px;padding:7px 5px}
+ #dashboard .fuel-gauge-title,#dashboard .fuel-gauge-max{font-size:9px}
+ #dashboard .fuel-gauge-icon{font-size:19px}
+ #dashboard .fuel-reserve-label{font-size:7px}
 }
 
 
-#dashboard .fuel-gauge-level{max-width:100%;font-size:7px;font-weight:900;line-height:1.1;letter-spacing:-.02em;color:#e7f6ec;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#dashboard .fuel-gauge-level{max-width:100%;font-size:10px;font-weight:900;line-height:1.15;letter-spacing:-.02em;color:#e7f6ec;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 #dashboard .fuel-gauge.fuel-reserve .fuel-gauge-level{color:#ffd34e;text-shadow:0 0 7px #ffd34e66}
 #dashboard .fuel-segment:not(.filled):not(.reserve){border-color:#3d805a88}
 </style>
@@ -1398,7 +1398,6 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 </section>
 <section id="dashboard" class="screen">
  <header class="topbar"><div class="top-brand">CITROËN <span>XANTIA</span></div><div class="status"><span id="clock">--:--</span><span id="gpsBadge" class="status-icon off" title="Estado del GPS" aria-label="GPS">◉<small>GPS</small></span><span id="battery" class="status-icon" title="Batería del dispositivo" aria-label="Batería">▰<small>--%</small></span><button id="menuButton" class="hamburger" aria-label="Menú">☰</button></div></header>
- <aside class="fuel-gauge" id="fuelGauge" aria-label="Indicador de combustible"><div class="fuel-gauge-title">FUEL</div><div class="fuel-gauge-icon" id="fuelIcon">⛽</div><div class="fuel-segments" id="fuelSegments" aria-hidden="true"></div><div class="fuel-gauge-level" id="fuelLevel">-- L</div><div class="fuel-gauge-max">65 L</div><div class="fuel-reserve-label" id="fuelReserveLabel">NORMAL</div></aside>
  <div class="main-grid">
   
   <main class="panel center-panel">
@@ -1412,7 +1411,8 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
     <button type="button" class="start-journey" id="startJourney" disabled>▶ INICIAR VIAJE</button>
     <button type="button" class="cancel-route-preview" id="cancelRoutePreview">CANCELAR Y VOLVER</button>
    </section>
-   <div class="map-foot"><span id="mapCoordinates">GPS · SIN POSICIÓN</span></div></div>
+   <div class="map-foot"><span id="mapCoordinates">GPS · SIN POSICIÓN</span></div> <aside class="fuel-gauge" id="fuelGauge" aria-label="Indicador de combustible"><div class="fuel-gauge-title">FUEL</div><div class="fuel-gauge-icon" id="fuelIcon">⛽</div><div class="fuel-segments" id="fuelSegments" aria-hidden="true"></div><div class="fuel-gauge-level" id="fuelLevel">-- L</div><div class="fuel-gauge-max">65 L</div><div class="fuel-reserve-label" id="fuelReserveLabel">NORMAL</div></aside>
+ </div>
   </main>
   
  </div>
