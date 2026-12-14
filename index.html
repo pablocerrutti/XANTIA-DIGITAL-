@@ -1429,6 +1429,51 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .odo-lcd .lcd-value{font-size:clamp(17px,4.2vw,23px)!important}
 }
 
+
+
+/* Velocímetro ampliado y autonomía integrada en la esfera */
+#dashboard .speed-gauge{
+ width:min(65vw,82vh,820px)!important;
+ max-height:82vh!important;
+}
+#dashboard .gauge-center{inset:22% 7% 9%!important;gap:clamp(3px,.65vh,8px)!important}
+#dashboard .gauge-range{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:2px!important;margin:0 auto clamp(1px,.35vh,5px)!important;
+ width:max-content!important;max-width:82%!important;padding:3px 16px!important;
+ border:1px solid #72e99a77!important;border-radius:7px!important;
+ background:linear-gradient(180deg,#071b14d9,#06120edb)!important;
+ box-shadow:0 0 12px #55f58b30,inset 0 0 9px #55f58b16!important;
+}
+#dashboard .gauge-range-label{
+ color:#8beeb0!important;font:800 clamp(9px,1vw,13px)/1 ui-monospace,monospace!important;
+ letter-spacing:.16em!important;
+}
+#dashboard .gauge-range strong{
+ color:#d8ffe5!important;font:900 clamp(19px,2.5vw,31px)/1.05 ui-monospace,monospace!important;
+ letter-spacing:.015em!important;text-shadow:0 0 9px #70f5a566!important;
+ white-space:nowrap!important;font-variant-numeric:tabular-nums!important;
+}
+#dashboard .odo-lcd{margin-top:clamp(3px,.55vh,7px)!important}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .speed-gauge{width:min(64vw,80vh,600px)!important;max-height:80vh!important}
+ #dashboard .gauge-center{inset:21% 7% 8%!important;gap:2px!important}
+ #dashboard .gauge-range{padding:2px 11px!important;margin-bottom:1px!important}
+ #dashboard .gauge-range-label{font-size:clamp(7px,.9vw,10px)!important}
+ #dashboard .gauge-range strong{font-size:clamp(16px,3.2vh,23px)!important}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #dashboard .speed-gauge{width:min(63vw,79vh,490px)!important;max-height:79vh!important}
+ #dashboard .gauge-range strong{font-size:clamp(16px,2.8vw,22px)!important}
+}
+@media(orientation:portrait){
+ #dashboard .speed-gauge{width:min(88vw,66vh,540px)!important;max-height:66vh!important}
+ #dashboard .gauge-center{inset:21% 7% 8%!important}
+ #dashboard .gauge-range{padding:3px 13px!important}
+ #dashboard .gauge-range-label{font-size:9px!important}
+ #dashboard .gauge-range strong{font-size:clamp(18px,4.8vw,25px)!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -1454,7 +1499,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  <div class="main-grid">
   
   <main class="panel center-panel">
-   <div class="cockpit-readout"><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="odo-lcd" aria-label="Pantalla de odómetro"><div class="lcd-row"><span class="lcd-label">ODO</span><div class="lcd-value" id="odo">000000 <span class="lcd-unit">km</span></div></div><div class="lcd-separator"></div><div class="lcd-row"><span class="lcd-label">TRIP</span><div class="lcd-value" id="trip">0.0 <span class="lcd-unit">km</span></div></div><div class="lcd-separator"></div><div class="lcd-row"><span class="lcd-label">RANGO</span><div class="lcd-value" id="fuelRange">-- km</div></div></div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
+   <div class="cockpit-readout"><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="gauge-range" aria-label="Autonomía estimada"><span class="gauge-range-label">AUTONOMÍA</span><strong id="gaugeRange">-- km</strong></div><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="odo-lcd" aria-label="Pantalla de odómetro"><div class="lcd-row"><span class="lcd-label">ODO</span><div class="lcd-value" id="odo">000000 <span class="lcd-unit">km</span></div></div><div class="lcd-separator"></div><div class="lcd-row"><span class="lcd-label">TRIP</span><div class="lcd-value" id="trip">0.0 <span class="lcd-unit">km</span></div></div></div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
    <button class="destination-launcher" id="openDestinationSearch" type="button" aria-label="Buscar destino">⌕ <span>BUSCAR DESTINO</span></button>
    <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div><button class="map-locate" id="mapLocateButton" type="button" title="Volver a mi posición GPS" aria-label="Volver a mi posición GPS">◎</button><div class="map-tap-hint" id="mapTapHint">TOCÁ EL MAPA PARA FIJAR UN DESTINO</div>
    <div class="nav-guidance"><div class="nav-guidance-main"><div class="nav-arrow" id="navArrow" aria-hidden="true">↑</div><div class="nav-guidance-copy"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">--</strong></div></div><button id="finishRoute" type="button" hidden>✕ CANCELAR NAVEGACIÓN</button></div>
@@ -1542,7 +1587,7 @@ function renderFuel(){
  if($('fuelLevel'))$('fuelLevel').textContent=configured?fmt(liters,1)+' L':'-- L';
  if($('fuelReserveLabel'))$('fuelReserveLabel').textContent=!configured?'CONFIGURAR':reserve?'RESERVA':'NORMAL';
  const range=configured?Math.floor(liters*fuelEconomyKmPerLiter()):null;
- if($('fuelRange'))$('fuelRange').textContent=configured?fmt(range)+' km':'-- km';
+ if($('fuelRange'))$('fuelRange').textContent=configured?fmt(range)+' km':'-- km';if($('gaugeRange'))$('gaugeRange').textContent=configured?fmt(range)+' km':'-- km';
  if($('fuelSettingsStatus'))$('fuelSettingsStatus').textContent=configured?'Nivel estimado: '+fmt(liters,1)+' L · autonomía aproximada: '+fmt(range)+' km'+(reserve?' · EN RESERVA':''):'Nivel de combustible sin configurar.';
 }
 function updateFuel(kmh,acceptedDist,timestamp){
