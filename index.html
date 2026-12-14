@@ -821,6 +821,32 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .speed-gauge{width:80%!important;max-width:80%!important;max-height:72%!important}
 }
 
+
+/* Ajuste de encuadre: mapa corrido al espacio libre y velocímetro +15% */
+@media(orientation:landscape){
+ #dashboard .cockpit-readout{
+  transform:translateY(-50%) scale(1.15)!important;
+  transform-origin:left center!important;
+ }
+}
+@media(orientation:portrait){
+ #dashboard .cockpit-readout{
+  transform:translate(-50%,-50%) scale(1.15)!important;
+  transform-origin:center center!important;
+ }
+}
+#dashboard .speed-gauge{
+ width:92%!important;
+ max-width:92%!important;
+ max-height:83%!important;
+}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .speed-gauge{width:92%!important;max-width:92%!important;max-height:80%!important}
+}
+@media(orientation:portrait){
+ #dashboard .speed-gauge{width:92%!important;max-width:92%!important;max-height:83%!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -1017,7 +1043,11 @@ function initNavigationMap(){
 function setMapPosition(lat,lon,heading){
  if(!navigationMap||!navigationMap.isStyleLoaded())return;
  if(vehicleMarker){vehicleMarker.setLngLat([lon,lat]);if(Number.isFinite(heading)&&heading>=0)vehicleMarker.setRotation(heading);}
- if(mapFollow){navigationMap.easeTo({center:[lon,lat],zoom:16.5,pitch:map3D?55:0,bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:450});}
+ if(mapFollow){
+  const mapWidth=navigationMap.getContainer().clientWidth||0;
+  const horizontalOffset=Math.round(mapWidth*.16);
+  navigationMap.easeTo({center:[lon,lat],offset:[horizontalOffset,0],zoom:16.5,pitch:map3D?55:0,bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:450});
+ }
 }
 let mapFollow=true;
 function updateNavigationPosition(p){
