@@ -1653,13 +1653,28 @@ function setDestinationFromMap(point){
  toast('Destino marcado · calculando distancia y alternativas');
  calculateRoute();
 }
+let lastGpsSpeedKmh=0,mapRoadMode=false,mapRoadModeSince=0,mapCameraLastAt=0,mapCameraLastZoom=16.5,mapCameraLastPitch=55;
+function updateMapDrivingProfile(speed,now=Date.now()){
+ const kmh=Math.max(0,Number(speed)||0);
+ if(!mapRoadMode&&kmh>=62){if(!mapRoadModeSince)mapRoadModeSince=now;if(now-mapRoadModeSince>=18000){mapRoadMode=true;mapRoadModeSince=0;}}
+ else if(mapRoadMode&&kmh<=43){if(!mapRoadModeSince)mapRoadModeSince=now;if(now-mapRoadModeSince>=10000){mapRoadMode=false;mapRoadModeSince=0;}}
+ else mapRoadModeSince=0;
+}
 function setMapPosition(lat,lon,heading){
  if(!navigationMap||!navigationMap.isStyleLoaded())return;
  if(vehicleMarker){vehicleMarker.setLngLat([lon,lat]);if(Number.isFinite(heading)&&heading>=0)vehicleMarker.setRotation(heading);}
  if(mapFollow){
   const mapWidth=navigationMap.getContainer().clientWidth||0;
   const horizontalOffset=Math.round(mapWidth*.24);
-  navigationMap.easeTo({center:[lon,lat],offset:[horizontalOffset,0],zoom:16.5,pitch:map3D?55:0,bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:450});
+  const speed=Math.max(0,Math.min(120,lastGpsSpeedKmh));
+  const zoom=mapRoadMode?Math.max(15.65,16.35-speed*.006):Math.max(16.65,17.15-speed*.009);
+  const pitch=map3D?(mapRoadMode?Math.max(46,54-speed*.08):Math.max(62,70-speed*.10)):0;
+  const now=Date.now(),cameraChanged=Math.abs(zoom-mapCameraLastZoom)>=.12||Math.abs(pitch-mapCameraLastPitch)>=4;
+  if(cameraChanged&&now-mapCameraLastAt>=1800){mapCameraLastZoom=zoom;mapCameraLastPitch=pitch;mapCameraLastAt=now;
+   navigationMap.easeTo({center:[lon,lat],offset:[horizontalOffset,0],zoom,pitch,bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:1250, easing:t=>t*(2-t)});
+  }else{
+   navigationMap.easeTo({center:[lon,lat],offset:[horizontalOffset,0],bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:650});
+  }
  }
 }
 let mapFollow=true,mapExploreTimer=null;
@@ -1907,9 +1922,11 @@ function startGps(){
   $("gpsBadge").classList.remove("off");$("gpsBadge").innerHTML="◉<small>GPS</small>";$('gpsState').textContent='SEÑAL GPS ESTABLE';
   let kmh=Number.isFinite(c.speed)&&c.speed>=0?c.speed*3.6:0,acceptedDist=0;
   if(lastPoint){const dt=(now.time-lastPoint.time)/1000,dist=haversine(lastPoint,now);if(dt>0&&dt<15&&dist<250&&dist>2){acceptedDist=dist;data.addedKm+=dist/1000;save();renderOdo();}}
-  lastPoint=now;updateNavigationPosition(now);
+  lastPoint=now;
   if(kmh>220)kmh=0;
   if(kmh<1)kmh=0;
+  lastGpsSpeedKmh=kmh;updateMapDrivingProfile(kmh,now.time);
+  updateNavigationPosition(now);
   updateSpeedGauge(kmh);
   updateAutomaticTrip(kmh,now.time,acceptedDist);
   updateFuel(kmh,acceptedDist,now.time);
