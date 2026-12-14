@@ -461,6 +461,82 @@ body{background:#080d12;color:#f4f7f9}
 }
 @media(orientation:portrait){.main-grid{grid-template-columns:1fr}.center-panel{grid-template-columns:1fr}.map-column{display:none}}
 
+
+/* XANTIA DIGITAL · cockpit premium y pantalla de datos */
+.main-grid{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+.center-panel{width:100%;height:100%;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;column-gap:clamp(12px,2vw,28px)!important;row-gap:clamp(5px,1vh,10px)!important;padding:clamp(10px,1.4vw,20px)!important;background:linear-gradient(145deg,#152735f5,#09131df5)!important;border:1px solid #38576a!important;border-radius:22px!important}
+.center-panel .speed-label{grid-column:1/-1!important;grid-row:1!important;justify-self:start!important;text-align:left!important;padding-left:clamp(8px,1vw,15px);color:#a8bdc9!important;font-size:clamp(10px,1vw,13px)!important;letter-spacing:.2em!important}
+.center-panel .cockpit-readout{grid-column:1!important;grid-row:2/5!important;width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(7px,1.2vh,14px)}
+.center-panel .speed-gauge{width:min(100%,min(64vh,470px))!important;max-height:100%;aspect-ratio:1;flex:0 1 auto;background:radial-gradient(circle at 50% 42%,#1b3445 0%,#0b1722 68%,#07111a 100%)!important;border:1px solid #55778b!important;box-shadow:0 0 0 5px #0b1822,0 0 0 6px #38566a,0 0 48px #32c8e52c,inset 0 0 45px #000b!important}
+.center-panel .speed-gauge:before{inset:12%!important;background:radial-gradient(circle at 50% 35%,#1d3b50 0,#09141e 72%)!important;border:1px solid #54778b55!important}
+.center-panel .speed-gauge:after{inset:3px!important;border:1px solid #8ceeff35!important;display:block!important}
+.center-panel .needle-wrap{z-index:3!important}
+.center-panel .needle{top:5%!important;height:18%!important;width:3px!important;border-radius:4px!important;box-shadow:0 0 12px #6fe7f5!important}
+.center-panel .gauge-center{z-index:5!important;inset:31% 8% 24%!important}
+.center-panel .speed{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:clamp(76px,9.4vw,142px)!important;line-height:.92!important;font-weight:850!important;letter-spacing:-.055em!important;font-variant-numeric:tabular-nums lining-nums!important;color:#f7fcff!important;text-shadow:0 2px 1px #000,0 0 24px #64e8fa44!important}
+.center-panel .speed-unit{font-size:clamp(12px,1.15vw,16px)!important;margin-top:9px!important;letter-spacing:.24em!important;font-weight:900!important;color:#7ce9f7!important}
+.center-panel .gauge-caption{font-size:9px!important;letter-spacing:.24em!important;color:#8daaba!important;margin-top:7px!important}
+.center-panel .gauge-min,.center-panel .gauge-max{bottom:15%!important;font-size:clamp(10px,.9vw,12px)!important}
+.center-panel .odo-under{width:min(100%,470px)!important;max-width:470px!important;flex:0 0 auto!important;padding:clamp(8px,1vh,13px) clamp(12px,1.5vw,20px)!important;border:1px solid #3b6478!important;border-radius:13px!important;background:linear-gradient(110deg,#08141f,#172d3c)!important;box-shadow:inset 0 1px #ffffff12,0 8px 20px #0003!important}
+.center-panel .odo-under .metric{font-size:clamp(26px,3vw,42px)!important;font-weight:800!important;letter-spacing:.015em!important;color:#f2fbff!important}
+.center-panel .odo-under .eyebrow{font-size:clamp(9px,.8vw,11px)!important;letter-spacing:.2em!important}
+.center-panel .trip-line{font-size:clamp(10px,.9vw,12px)!important}
+.center-panel .gps-state{grid-column:1!important;grid-row:auto!important;align-self:center!important;margin:0!important;font-size:clamp(8px,.75vw,10px)!important}
+.center-panel .map-column{grid-column:2!important;grid-row:2/5!important;width:100%;height:100%;min-height:0;display:flex!important;padding:clamp(6px,.8vw,12px);border:1px solid #304b5d;border-radius:17px;background:linear-gradient(145deg,#0a1722,#0d1c28);box-shadow:inset 0 1px #ffffff0c,0 12px 28px #0004}
+.center-panel .map-frame{flex:1 1 auto!important;min-height:0!important;max-height:none!important;height:100%!important;border-radius:12px!important}
+.center-panel .map-heading{padding:3px 4px 6px!important}
+.center-panel .nav-search{min-height:38px!important}
+.center-panel .nav-guidance{min-height:38px!important}
+.center-panel .map-foot{padding-top:2px}
+.side-left,.side-right{display:none!important}
+.topbar .status-icon small{display:none}
+.topbar .status-icon{font-size:clamp(17px,1.5vw,22px);padding:6px 8px;border:1px solid #314d5e;border-radius:10px;background:#10202b}
+.topbar .hamburger{width:40px;height:36px}
+.quick-data{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 14px!important;font-size:clamp(10px,1vw,12px)!important;font-weight:850;letter-spacing:.08em}
+.quick-data span{font-size:10px}
+.tools-screen{padding:clamp(12px,2vw,28px)!important;background:radial-gradient(ellipse at 50% 0%,#1b3546,#08121c 65%,#05090f)!important}
+.tools-header{position:sticky;top:0;z-index:5;padding:10px 0 16px!important;background:#08121cf2;border-bottom:1px solid #314b5b!important}
+.tools-header b{font-size:clamp(12px,1.3vw,17px);letter-spacing:.12em;color:#e7f7fc}
+.tools-content{width:min(1240px,100%)!important;margin:clamp(14px,2vw,24px) auto!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important;align-items:stretch;gap:clamp(12px,1.4vw,18px)!important}
+.tools-card{position:relative;min-width:0;padding:clamp(15px,1.6vw,22px)!important;border:1px solid #344f60!important;border-radius:18px!important;background:linear-gradient(145deg,#172a38,#0d1923)!important;box-shadow:inset 0 1px #ffffff0c,0 12px 28px #0004!important}
+.tools-card h2{font-size:clamp(15px,1.3vw,19px);letter-spacing:.025em;color:#f0f9fc!important}
+.tools-card p{line-height:1.55}
+.driving-card{grid-column:span 2}
+.data-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.data-tile{min-width:0;padding:12px;border:1px solid #2e4a5b;border-radius:12px;background:linear-gradient(145deg,#0b1924,#142634)}
+.data-tile span{display:block;color:#91aab9;font-size:9px;font-weight:800;letter-spacing:.12em;line-height:1.4}
+.data-tile strong{display:block;margin-top:8px;color:#f2fbff;font-size:clamp(20px,2.2vw,30px);font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.data-tile small{font-size:.42em;color:#9bb7c5}
+.sync-state{display:flex;align-items:center;gap:9px;margin:16px 0 10px;padding:11px;border:1px solid #5d5139;border-radius:10px;background:#29231555;color:#f0c77f;font-size:10px;letter-spacing:.1em}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#f0bd66;box-shadow:0 0 12px #f0bd66}
+.sync-note{font-size:11px!important;color:#9eb4c1!important}
+@media(orientation:landscape) and (max-height:520px){
+ .center-panel{padding:7px!important;column-gap:8px!important}
+ .center-panel .speed-gauge{width:min(100%,min(61vh,360px))!important}
+ .center-panel .speed{font-size:clamp(65px,10vh,100px)!important}
+ .center-panel .odo-under{padding:5px 9px!important}
+ .center-panel .map-column{padding:5px}
+ .center-panel .nav-search{min-height:29px!important}
+ .center-panel .nav-guidance{min-height:28px!important}
+ .data-tiles{gap:6px}
+ .data-tile{padding:8px}
+}
+@media(max-width:760px){
+ .driving-card{grid-column:span 1}
+ .data-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:portrait){
+ #dashboard{min-width:0}
+ .main-grid{grid-template-columns:minmax(0,1fr)!important}
+ .center-panel{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;overflow:auto}
+ .center-panel .speed-label{grid-column:1!important}
+ .center-panel .cockpit-readout{grid-column:1!important;grid-row:2!important}
+ .center-panel .speed-gauge{width:min(72vw,36vh,320px)!important}
+ .center-panel .map-column{grid-column:1!important;grid-row:3/5!important;min-height:260px}
+ .center-panel .map-frame{min-height:180px!important}
+ .driving-card{grid-column:span 1}
+}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
 </head>
@@ -484,21 +560,30 @@ body{background:#080d12;color:#f4f7f9}
 <section id="dashboard" class="screen">
  <header class="topbar"><div class="top-brand">CITROËN <span>XANTIA</span></div><div class="status"><span id="clock">--:--</span><span id="gpsBadge" class="status-icon off" title="Estado del GPS" aria-label="GPS">◉<small>GPS</small></span><span id="battery" class="status-icon" title="Batería del dispositivo" aria-label="Batería">▰<small>--%</small></span><button id="menuButton" class="hamburger" aria-label="Menú">☰</button></div></header>
  <div class="main-grid">
-  <aside class="panel side-panel side-left"><div class="side-heading">DATOS DE CONDUCCIÓN</div><div class="metric-block"><div class="eyebrow">VELOCIDAD PROMEDIO</div><div class="metric" id="avg">0 <span class="unit">km/h</span></div></div><div class="metric-block"><div class="eyebrow">TIEMPO DE VIAJE</div><div class="metric" id="elapsed">00:00</div></div><div class="metric-block"><div class="eyebrow">DISTANCIA DEL VIAJE</div><div class="metric" id="tripSide">0.0 <span class="unit">km</span></div></div></aside>
+  
   <main class="panel center-panel">
-   <div class="cockpit-readout"><div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="needle-hub"></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="gauge-caption">GPS SPEED</div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="odo-under"><div class="eyebrow">ODÓMETRO TOTAL</div><div class="metric" id="odo">000000 <span class="unit">km</span></div><div class="trip-line">VIAJE <strong id="trip">0.0 km</strong></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
+   <div class="cockpit-readout"><div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="gauge-caption">GPS SPEED</div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="odo-under"><div class="eyebrow">ODÓMETRO TOTAL</div><div class="metric" id="odo">000000 <span class="unit">km</span></div><div class="trip-line">VIAJE <strong id="trip">0.0 km</strong></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
    <div class="nav-search"><input id="destinationInput" type="search" autocomplete="off" placeholder="¿A dónde vamos?" aria-label="Destino"><button id="searchDestination" type="button">BUSCAR</button></div>
    <div id="destinationResults" class="destination-results" hidden></div>
    <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div>
    <div class="nav-guidance"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong><button id="clearRoute" type="button">✕</button></div>
    <div class="map-foot"><span id="mapCoordinates">GPS · SIN POSICIÓN</span><span>RUTAS OSRM</span><button id="toggle3D" type="button">VISTA 3D</button></div></div>
   </main>
-  <aside class="panel side-panel side-right"><div class="side-heading">SISTEMAS</div><div class="metric-block"><div class="eyebrow">PRECISIÓN GPS</div><div class="metric" id="accuracy">-- <span class="unit">m</span></div></div><div class="metric-block"><div class="eyebrow">HORA LOCAL</div><div class="metric" id="clockSide">--:--</div></div><div class="metric-block"><div class="eyebrow">BATERÍA</div><div class="metric" id="batterySide">--%</div></div></aside>
+  
  </div>
- <nav class="bottom"><a class="action" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a><a class="action" id="mapsSatellite" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite" target="_blank" rel="noopener" title="Abrir vista satélite de Google Maps"><span class="ico">⌖</span> SATÉLITE</a><a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> MÚSICA</a><a class="action" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="ico">▶</span> VIDEO</a><button class="hamburger" id="quickMenu" aria-label="Configuración">⚙</button></nav>
+ <nav class="bottom"><a class="action" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a><a class="action" id="mapsSatellite" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite" target="_blank" rel="noopener" title="Abrir vista satélite de Google Maps"><span class="ico">⌖</span> SATÉLITE</a><a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> MÚSICA</a><a class="action" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="ico">▶</span> VIDEO</a><button class="hamburger quick-data" id="quickMenu" aria-label="Datos y configuración">▦ <span>DATOS</span></button></nav>
 </section>
 </div>
-<section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>MENÚ · CONFIGURACIÓN</b></header><div class="tools-content"><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="toolsInitialKm">Kilometraje inicial (km)</label><input id="toolsInitialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveKilometer">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>Registros del viaje</h2><p>El tiempo de viaje y la velocidad promedio solo se muestran mientras este registro está activo.</p><button id="recordButton">INICIAR REGISTROS</button><p id="recordStatus">Registros desactivados.</p></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
+<section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>DATOS DEL VEHÍCULO · CONFIGURACIÓN</b></header><div class="tools-content">
+<section class="tools-card driving-card"><h2>Datos de conducción</h2><p>Estadísticas de tu viaje actual.</p><div class="data-tiles">
+<div class="data-tile"><span>VELOCIDAD PROMEDIO</span><strong id="avg">0 <small>km/h</small></strong></div>
+<div class="data-tile"><span>TIEMPO DE VIAJE</span><strong id="elapsed">00:00</strong></div>
+<div class="data-tile"><span>DISTANCIA DEL VIAJE</span><strong id="tripSide">0.0 <small>km</small></strong></div>
+<div class="data-tile"><span>PRECISIÓN GPS</span><strong id="accuracy">-- <small>m</small></strong></div>
+<div class="data-tile"><span>HORA LOCAL</span><strong id="clockSide">--:--</strong></div>
+<div class="data-tile"><span>BATERÍA DEL DISPOSITIVO</span><strong id="batterySide">--%</strong></div>
+</div></section>
+<section class="tools-card sync-card"><h2>Odómetro sincronizado</h2><p id="syncStatus">Este dispositivo conserva su propio kilometraje. Para sincronizar automáticamente entre iPhone, Android y otros equipos debemos conectar una base de datos privada en la nube.</p><div class="sync-state"><span class="sync-dot"></span><strong>ALMACENAMIENTO LOCAL ACTIVO</strong></div><p class="sync-note">Tus kilómetros actuales no se modifican. La sincronización entre dispositivos quedará habilitada al conectar el servicio en la nube.</p></section><section class="tools-card"><h2>Odómetro</h2><p>Configurá una vez el kilometraje real inicial. Los datos se guardan en este dispositivo.</p><label for="toolsInitialKm">Kilometraje inicial (km)</label><input id="toolsInitialKm" type="number" min="0" step="0.1" placeholder="Ej. 190000"><button id="saveKilometer">GUARDAR KILOMETRAJE</button></section><section class="tools-card"><h2>Herramientas</h2><a href="https://play.google.com/store/apps/details?id=com.vialsoft.radarbot_free" target="_blank">Radarbot · Avisos de radares</a><a href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener">YouTube Music · Brave</a></section><section class="tools-card"><h2>Registros del viaje</h2><p>El tiempo de viaje y la velocidad promedio solo se muestran mientras este registro está activo.</p><button id="recordButton">INICIAR REGISTROS</button><p id="recordStatus">Registros desactivados.</p></section><section class="tools-card"><h2>GPS</h2><p id="gpsSettingsStatus">El GPS se inicia automáticamente al abrir la aplicación.</p><button id="gpsSettingsButton">PAUSAR / REANUDAR GPS</button></section></div></section>
 <div id="toast"></div>
 <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 <script>
