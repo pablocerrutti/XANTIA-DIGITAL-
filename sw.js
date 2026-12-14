@@ -1,4 +1,4 @@
-const CACHE='xantia-digital-v24';
+const CACHE='xantia-digital-v25';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./IMG_2739.jpeg','./Animación.mp4.MP4','./voice/voices.json','./voice/Jarvis-2026-12-13-19-02-%C2%ABHola-Pablo.-Todos-los-sistemas-del-vehi%CC%81culo-rev.mp3'];
 
 self.addEventListener('install',event=>{
