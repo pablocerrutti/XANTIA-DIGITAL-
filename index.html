@@ -1309,6 +1309,27 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 @media(orientation:portrait){#dashboard .route-picker{inset:8px;width:auto;max-width:none}}
 @media(orientation:landscape) and (max-height:520px){#dashboard .route-picker{inset:6px 7px 6px auto;width:min(390px,48%);gap:6px;padding:8px}#dashboard .route-options{gap:5px}#dashboard .route-option{padding:7px;gap:7px}#dashboard .start-journey{min-height:38px}}
 
+
+/* Ajustes de legibilidad y modo de exploración del mapa */
+#dashboard .route-picker{background:rgba(5,18,30,.78);border-color:#83eaffaa;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#dashboard .route-picker-head strong{font-size:clamp(16px,1.55vw,21px)}
+#dashboard .route-kicker{font-size:11px}
+#dashboard .route-picker-head small{font-size:13px;line-height:1.35}
+#dashboard .route-option{background:rgba(9,28,42,.78);padding:13px;gap:10px}
+#dashboard .route-option.selected{background:rgba(12,54,69,.86)}
+#dashboard .route-option .route-name{font-size:15px;line-height:1.3}
+#dashboard .route-option .route-summary{font-size:13px;line-height:1.45}
+#dashboard .route-option .route-extra{font-size:13px;line-height:1.45}
+#dashboard .route-option .route-radio{width:30px;height:30px;font-size:15px}
+#dashboard .route-option .route-km{font-size:clamp(20px,2.1vw,28px)}
+#dashboard .route-option .route-time{font-size:13px}
+#dashboard .route-option .route-segments{grid-column:1/-1;display:block;max-height:112px;overflow:auto;padding:9px 10px;border:1px solid #5aa7bd55;border-radius:9px;background:rgba(3,13,22,.48);color:#d4eaf3;font-size:13px;line-height:1.5;white-space:normal;overscroll-behavior:contain}
+#dashboard .route-option .route-segments strong{color:#85eaff}
+#dashboard .map-locate{top:10px;left:50%;right:auto;transform:translateX(-50%);width:46px;height:42px;font-size:25px}
+#dashboard .map-locate:active{transform:translateX(-50%) scale(.94)}
+#dashboard .cockpit-readout{transition:transform .55s cubic-bezier(.22,.75,.25,1),opacity .4s ease;will-change:transform,opacity}
+#dashboard.map-exploring .cockpit-readout{transform:translateX(-115%);opacity:0;pointer-events:none}
+@media(orientation:portrait){#dashboard .route-option .route-segments{max-height:90px}#dashboard .map-locate{top:8px}}
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -1520,7 +1541,7 @@ function initNavigationMap(){
   navigationMap.addLayer({id:'xantia-route-line',type:'line',source:'xantia-route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#83efff','line-width':5,'line-opacity':.98}});
   const arrow=document.createElement('div');arrow.className='xantia-position-arrow';arrow.setAttribute('aria-label','Posición y rumbo del vehículo');
   vehicleMarker=new mapboxgl.Marker({element:arrow,anchor:'center',rotationAlignment:'map'}).setLngLat([-56.1645,-34.9011]).addTo(navigationMap);
-  navigationMap.on('dragstart',()=>{mapFollow=false;});
+  navigationMap.on('dragstart',()=>{mapFollow=false;if(!navigationStarted)$('dashboard').classList.add('map-exploring');});
   navigationMap.on('click',event=>{if(event.originalEvent?.target?.closest?.('.map-locate,.route-picker,.nav-guidance'))return;setDestinationFromMap(event.lngLat);});
   if(currentPosition)updateNavigationPosition(currentPosition);
   if(routeAlternatives.length)drawRouteAlternatives();
@@ -1613,6 +1634,7 @@ async function searchDestination(){
  }catch(e){$('destinationResults').innerHTML='<button type="button" disabled>Error de búsqueda Mapbox. Revisá el token y la conexión.</button>';console.warn('Mapbox Geocoding:',e)}
 }
 function clearRoute(showMessage=true){
+ $('dashboard').classList.remove('map-exploring');
  const source=navigationMap?.getSource('xantia-route');
  if(source)source.setData({type:'FeatureCollection',features:[]});
  const optionsSource=navigationMap?.getSource('xantia-route-options');
@@ -1652,6 +1674,22 @@ function routeSummary(route){
  const end=last?maneuverText(last.maneuver):'Llegada al destino';
  return start+' · '+end;
 }
+function routeSegmentsSummary(route){
+ const legs=route.legs||[],segments=[];
+ legs.forEach((leg,legIndex)=>{
+  (leg.steps||[]).forEach(step=>{
+   const maneuver=step.maneuver||{},action=maneuverText(maneuver);
+   const road=String(step.name||'').trim();
+   const km=(Math.max(0,Number(step.distance)||0)/1000).toFixed(1);
+   let line=action;
+   if(road&&road.toLowerCase()!=='')line+=' por '+road;
+   if(Number(step.distance)>0)line+=' · '+km+' km';
+   segments.push(line);
+  });
+ });
+ if(!segments.length)return 'El proveedor no devolvió el detalle de los tramos de esta alternativa.';
+ return 'TRAMOS DEL RECORRIDO: '+segments.map((line,i)=>(i+1)+'. '+line).join('  →  ');
+}
 function renderRouteOptions(){
  const host=$('routeOptions');host.innerHTML='';
  $('routePickerCount').textContent=routeAlternatives.length+' '+(routeAlternatives.length===1?'recorrido disponible':'recorridos disponibles')+' · seleccioná uno para ver el trazado completo';
@@ -1664,6 +1702,7 @@ function renderRouteOptions(){
   button.querySelector('.route-summary').textContent=routeSummary(route);
   button.querySelector('.toll-info').textContent='Peajes: '+costs.toll;
   button.querySelector('.border-info').textContent='Frontera: '+costs.border;
+  const segments=document.createElement('span');segments.className='route-segments';segments.textContent=routeSegmentsSummary(route);button.appendChild(segments);
   button.addEventListener('click',()=>selectRouteAlternative(index));
   host.appendChild(button);
  });
@@ -1684,6 +1723,7 @@ function selectRouteAlternative(index){
 }
 function startSelectedJourney(){
  const route=routeAlternatives[selectedRouteIndex];if(!route)return;
+ $('dashboard').classList.remove('map-exploring');
  navigationStarted=true;mapFollow=true;if(currentPosition&&navigationMap?.isStyleLoaded())setMapPosition(currentPosition.lat,currentPosition.lon,currentPosition.heading);
  routeSteps=(route.legs||[]).flatMap(leg=>leg.steps||[]);routeStepIndex=0;lastSpokenStep=-1;routeLine=route.geometry;
  const preview=navigationMap?.getSource('xantia-route-options');if(preview)preview.setData({type:'FeatureCollection',features:[]});
