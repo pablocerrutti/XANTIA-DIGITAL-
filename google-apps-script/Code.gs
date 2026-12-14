@@ -11,6 +11,7 @@ const PROP_SHEET_ID = 'XANTIA_SHEET_ID';
 const PROP_API_KEY = 'XANTIA_API_KEY';
 const CURRENT_TAB = 'Odometro';
 const HISTORY_TAB = 'Historial';
+const TRIPS_TAB = 'Viajes';
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
@@ -32,6 +33,9 @@ function setup() {
   let history = ss.getSheetByName(HISTORY_TAB);
   if (!history) history = ss.insertSheet(HISTORY_TAB);
   if (history.getLastRow() === 0) history.appendRow(['Fecha', 'Kilómetros', 'Dispositivo', 'Acción']);
+  let trips = ss.getSheetByName(TRIPS_TAB);
+  if (!trips) trips = ss.insertSheet(TRIPS_TAB);
+  if (trips.getLastRow() === 0) trips.appendRow(['ID del viaje', 'Inicio', 'Fin', 'Distancia (km)', 'Duración (seg)', 'Velocidad media (km/h)', 'Dispositivo']);
   let key = props.getProperty(PROP_API_KEY);
   if (!key) {
     key = Utilities.getUuid() + '-' + Utilities.getUuid();
@@ -60,6 +64,7 @@ function doGet(e) {
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (!validKey_(p.key)) return ContentService.createTextOutput('UNAUTHORIZED');
+  if (p.action === 'trip') return saveTrip_(p);
   const km = Number(p.odoKm);
   if (!Number.isFinite(km) || km < 0 || km > 10000000) {
     return ContentService.createTextOutput('INVALID_KILOMETERS');
@@ -79,6 +84,41 @@ function doPost(e) {
       ss.getSheetByName(HISTORY_TAB).appendRow([stamp, merged, device, 'actualización']);
     }
     return ContentService.createTextOutput(JSON.stringify({ ok: true, odoKm: merged }));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+
+function saveTrip_(p) {
+  const tripId = String(p.tripId || '').slice(0, 180);
+  const distanceKm = Number(p.distanceKm);
+  const durationSec = Number(p.durationSec);
+  const averageKmh = Number(p.averageKmh);
+  const start = new Date(p.startedAt);
+  const end = new Date(p.endedAt);
+  if (!tripId || !Number.isFinite(distanceKm) || distanceKm <= 0 || distanceKm > 100000 ||
+      !Number.isFinite(durationSec) || durationSec <= 0 || durationSec > 604800 ||
+      !Number.isFinite(averageKmh) || averageKmh < 0 || averageKmh > 300 ||
+      isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) {
+    return ContentService.createTextOutput('INVALID_TRIP');
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = openSheet_();
+    let sheet = ss.getSheetByName(TRIPS_TAB);
+    if (!sheet) {
+      sheet = ss.insertSheet(TRIPS_TAB);
+      sheet.appendRow(['ID del viaje', 'Inicio', 'Fin', 'Distancia (km)', 'Duración (seg)', 'Velocidad media (km/h)', 'Dispositivo']);
+    }
+    const lastRow = sheet.getLastRow();
+    if (lastRow > 1) {
+      const duplicate = sheet.getRange(2, 1, lastRow - 1, 1).createTextFinder(tripId).matchEntireCell(true).findNext();
+      if (duplicate) return ContentService.createTextOutput('DUPLICATE');
+    }
+    sheet.appendRow([tripId, start, end, distanceKm, durationSec, averageKmh, String(p.deviceId || 'unknown').slice(0, 100)]);
+    return ContentService.createTextOutput('TRIP_SAVED');
   } finally {
     lock.releaseLock();
   }
