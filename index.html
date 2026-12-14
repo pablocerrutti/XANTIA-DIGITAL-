@@ -799,6 +799,28 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .speed{font-size:clamp(78px,17vw,140px)!important}
 }
 
+
+/* Velocímetro: esfera al 80% del recuadro y colores por velocidad */
+#dashboard .speed-gauge{
+ width:80%!important;
+ max-width:80%!important;
+ max-height:72%!important;
+ aspect-ratio:1/1!important;
+ flex:0 1 auto!important;
+}
+#dashboard .speed-gauge .needle{
+ transition:background .2s ease,box-shadow .2s ease;
+}
+#dashboard .speed-gauge .speed{
+ transition:color .2s ease,text-shadow .2s ease;
+}
+@media(orientation:landscape) and (max-height:520px){
+ #dashboard .speed-gauge{width:80%!important;max-width:80%!important;max-height:70%!important}
+}
+@media(orientation:portrait){
+ #dashboard .speed-gauge{width:80%!important;max-width:80%!important;max-height:72%!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -966,9 +988,12 @@ function buildGaugeTicks(){
 function updateSatelliteMap(lat,lon){const link=$('mapsSatellite');if(link)link.href='https://www.google.com/maps/@?api=1&map_action=map&center='+lat+','+lon+'&zoom=18&basemap=satellite';}
 function updateSpeedGauge(value){
  const speed=Math.max(0,Math.min(220,Number(value)||0)),ratio=speed/220,circ=2*Math.PI*116*.75;
- $('speed').textContent=Math.round(speed);
- const arc=$('speedArc');if(arc){arc.style.strokeDasharray=String(circ);arc.style.strokeDashoffset=String(circ*(1-ratio));arc.style.stroke=speed>160?'#ff7656':speed>100?'#f3bd63':'#6fe7f5'}
+ const color=speed<=80?'#f4fbff':speed<=100?'#45e58b':speed<=120?'#ffd34e':'#ff4545';
+ const digital=$('speed');digital.textContent=Math.round(speed);digital.style.color=color;digital.style.textShadow='0 0 26px '+color+'88';
+ const unit=document.querySelector('.speed-unit');if(unit)unit.style.color=color;
+ const arc=$('speedArc');if(arc){arc.style.strokeDasharray=String(circ);arc.style.strokeDashoffset=String(circ*(1-ratio));arc.style.stroke=color}
  const needle=$('speedNeedle');if(needle)needle.style.transform='rotate('+(-135+ratio*270)+'deg)';
+ const needleLine=document.querySelector('#speedNeedle .needle');if(needleLine){needleLine.style.setProperty('--needle-color',color);needleLine.style.background='linear-gradient(180deg,'+color+' 0%,'+color+' 100%)';needleLine.style.boxShadow='0 0 13px '+color}
 }
 let navigationMap=null,vehicleMarker=null,routeLayerAdded=false,currentPosition=null,destination=null,routeSteps=[],routeStepIndex=0,routeLine=null,lastSpokenStep=-1,map3D=true;
 const routeProfile='driving';
