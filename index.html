@@ -573,7 +573,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 #dashboard .destination-results button{display:block;width:100%;text-align:left;margin:3px 0;background:#102638;border-color:#294c60;font-size:12px}
 #dashboard .nav-guidance{position:absolute;z-index:3;right:clamp(12px,2vw,28px);bottom:clamp(54px,9vh,92px);width:min(38%,390px);display:flex;flex-direction:column;gap:5px;padding:12px 15px;border:1px solid #71dff366;border-radius:12px;background:#061522d9;backdrop-filter:blur(12px);box-shadow:0 0 24px #1eb9d522;color:#dff8ff;font-size:clamp(9px,1vw,12px)}
 #dashboard .nav-guidance strong{font-size:clamp(16px,2vw,25px);color:#7deaff}
-#dashboard .nav-guidance button,#dashboard .map-foot,#dashboard .map-column .mapboxgl-ctrl{display:none!important}
+#dashboard .map-foot,#dashboard .map-column .mapboxgl-ctrl{display:none!important}
 #dashboard .map-live{color:#8af0c0}
 #dashboard .bottom{position:relative;z-index:4;height:12%;min-height:48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:clamp(7px,1.1vw,14px)}
 #dashboard .action,#dashboard .quick-data{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border:1px solid #4c91a8;border-radius:12px;background:linear-gradient(145deg,#122b3bdf,#071521f2);box-shadow:inset 0 1px #c7f7ff24,0 0 15px #2cbdd322;backdrop-filter:blur(10px);font-size:clamp(8px,.9vw,11px);letter-spacing:.13em;color:#c9eaf4;text-decoration:none}
@@ -1268,6 +1268,13 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .map-column .nav-guidance{right:6px;left:auto;width:min(58%,240px);padding:7px}
  #dashboard .nav-arrow{width:42px;height:42px;font-size:32px}
 }
+
+
+/* FIX v30: el botón de cancelar no debe quedar oculto por el estilo HUD */
+#dashboard .map-column.route-active .nav-guidance{display:flex!important;visibility:visible!important;opacity:1!important;z-index:30!important}
+#dashboard .map-column.route-active .nav-guidance #finishRoute{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:31;min-height:38px;cursor:pointer;pointer-events:auto}
+#dashboard .map-column .nav-guidance #finishRoute[hidden]{display:none!important}
+#dashboard .map-column .nav-guidance{pointer-events:auto}
 
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
