@@ -1557,6 +1557,7 @@ function initNavigationMap(){
  navigationMap.on('error',event=>{if(!navigator.onLine)$('mapLive').textContent='● SIN INTERNET · MAPA EN CACHÉ SI ESTÁ DISPONIBLE';else $('mapLive').textContent='● MAPBOX · ERROR DE CARGA';if(event.error)console.warn('Mapbox:',event.error.message)});
 }
 function recenterMapOnGps(){
+ clearTimeout(mapExploreTimer);mapExploreTimer=null;$('dashboard').classList.remove('map-exploring');
  if(!currentPosition){toast('Esperando una posición GPS válida');return}
  mapFollow=true;
  if(navigationMap&&navigationMap.isStyleLoaded()){
