@@ -608,6 +608,26 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 }
 @media(prefers-reduced-motion:reduce){#dashboard .action{transition:none}}
 
+
+/* Búsqueda de destino en ventana modal centrada */
+#dashboard .destination-launcher{position:absolute;z-index:4;top:clamp(48px,8vh,82px);right:clamp(12px,2vw,28px);display:flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid #8cecff;border-radius:12px;background:linear-gradient(135deg,#1c6175,#103044);color:#eaffff;font-size:clamp(10px,1vw,13px);font-weight:850;letter-spacing:.12em;box-shadow:0 0 18px #43d8f544;cursor:pointer}
+#dashboard .destination-launcher:first-letter{font-size:1.5em}
+.destination-modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;background:#02070dcc;backdrop-filter:blur(9px)}
+.destination-modal.open{display:flex}
+.destination-dialog{width:min(620px,94vw);max-height:min(82dvh,680px);display:flex;flex-direction:column;gap:16px;padding:clamp(18px,3vw,30px);border:1px solid #65dff399;border-radius:20px;background:linear-gradient(145deg,#142b3bfa,#07121dfc);box-shadow:0 24px 90px #000d,0 0 35px #36c8e522;overflow:hidden}
+.destination-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.destination-dialog header small{color:#8de9f4;font-size:10px;letter-spacing:.22em;font-weight:800}
+.destination-dialog h2{margin:5px 0 0;color:#effbff;font-size:clamp(20px,3vw,30px);letter-spacing:.03em}
+.destination-dialog header button{width:42px;height:42px;padding:0;border-radius:12px;font-size:20px;color:#c9f5ff}
+.destination-dialog .nav-search{display:flex;gap:9px;min-height:52px}
+.destination-dialog .nav-search input{flex:1;min-width:0;background:#06111c;border:1px solid #52798b;border-radius:11px;color:#f1fbff;padding:12px 14px;font-size:clamp(14px,1.5vw,17px);outline:none}
+.destination-dialog .nav-search input:focus{border-color:#8cecff;box-shadow:0 0 0 2px #53d9ef22}
+.destination-dialog .nav-search button{padding:10px 18px;border-radius:11px;background:linear-gradient(135deg,#1c7188,#10384b);border:1px solid #8cecff;color:#eaffff;font-size:12px;font-weight:850;letter-spacing:.1em}
+.destination-dialog .destination-results{position:static;display:flex;flex-direction:column;gap:5px;width:100%;max-height:min(42dvh,360px);overflow:auto;padding:5px;border:0;background:transparent;box-shadow:none}
+.destination-dialog .destination-results[hidden]{display:none}
+.destination-dialog .destination-results button{display:block;width:100%;min-height:48px;text-align:left;white-space:normal;line-height:1.4;padding:12px 14px;margin:0;border:1px solid #294c60;border-radius:10px;background:#102638;color:#eaf8fc;font-size:clamp(13px,1.3vw,15px)}
+.destination-dialog .destination-results button:not(:disabled):active{background:#1a4054;border-color:#8cecff}
+@media(max-width:520px){.destination-dialog{width:94vw;padding:16px;border-radius:16px}.destination-dialog .nav-search{flex-direction:column}.destination-dialog .nav-search button{min-height:44px}.destination-dialog .destination-results{max-height:38dvh}}
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -634,8 +654,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
   
   <main class="panel center-panel">
    <div class="cockpit-readout"><div class="speed-label">VELOCIDAD ACTUAL</div><div class="speed-gauge" id="speedGauge"><svg class="gauge-svg" viewBox="0 0 300 300" aria-hidden="true"><circle class="gauge-track" cx="150" cy="150" r="116"></circle><circle class="gauge-progress" id="speedArc" cx="150" cy="150" r="116"></circle><g id="gaugeTicks"></g></svg><div class="needle-wrap" id="speedNeedle"><span class="needle"></span></div><div class="gauge-center"><div class="speed" id="speed">0</div><div class="speed-unit">KM/H</div><div class="gauge-caption">GPS SPEED</div></div><div class="gauge-min">0</div><div class="gauge-max">220</div></div><div class="odo-under"><div class="eyebrow">ODÓMETRO TOTAL</div><div class="metric" id="odo">000000 <span class="unit">km</span></div><div class="trip-line">VIAJE <strong id="trip">0.0 km</strong></div></div><div class="gps-state" id="gpsState">BUSCANDO GPS</div></div><div class="map-column"><div class="map-heading"><span>NAVEGACIÓN GPS</span><span class="map-live" id="mapLive">● ESPERANDO GPS</span></div>
-   <div class="nav-search"><input id="destinationInput" type="search" autocomplete="off" placeholder="¿A dónde vamos?" aria-label="Destino"><button id="searchDestination" type="button">BUSCAR</button></div>
-   <div id="destinationResults" class="destination-results" hidden></div>
+   <button class="destination-launcher" id="openDestinationSearch" type="button" aria-label="Buscar destino">⌕ <span>BUSCAR DESTINO</span></button>
    <div class="map-frame" id="navigationMap" role="application" aria-label="Mapa de navegación en tiempo real"></div>
    <div class="nav-guidance"><span id="navManeuver">SIN RUTA ACTIVA</span><strong id="navDistance">Elegí un destino</strong></div>
    <div class="map-foot"><span id="mapCoordinates">GPS · SIN POSICIÓN</span></div></div>
@@ -645,6 +664,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  <nav class="bottom"><a class="action" id="wazeLink" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a><a class="action" id="mapsSatellite" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite" target="_blank" rel="noopener" title="Abrir vista satélite de Google Maps"><span class="ico">⌖</span> SATÉLITE</a><a class="action" href="https://music.youtube.com" data-brave-music target="_blank" rel="noopener"><span class="ico">♫</span> MÚSICA</a><a class="action" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="ico">▶</span> VIDEO</a><button class="hamburger quick-data" id="quickMenu" aria-label="Datos y configuración">▦ <span>DATOS</span></button></nav>
 </section>
 </div>
+<section id="destinationModal" class="destination-modal" aria-hidden="true"><div class="destination-dialog" role="dialog" aria-modal="true" aria-labelledby="destinationTitle"><header><div><small>NAVEGACIÓN GPS</small><h2 id="destinationTitle">¿A dónde vamos?</h2></div><button id="closeDestinationSearch" type="button" aria-label="Cerrar búsqueda">✕</button></header><div class="nav-search"><input id="destinationInput" type="search" autocomplete="off" placeholder="Escribí una dirección o lugar" aria-label="Destino"><button id="searchDestination" type="button">BUSCAR</button></div><div id="destinationResults" class="destination-results" hidden></div></div></section>
 <section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>DATOS DEL VEHÍCULO · CONFIGURACIÓN</b></header><div class="tools-content">
 <section class="tools-card driving-card"><h2>Datos de conducción</h2><p>Estadísticas de tu viaje actual.</p><div class="data-tiles">
 <div class="data-tile"><span>VELOCIDAD PROMEDIO</span><strong id="avg">0 <small>km/h</small></strong></div>
@@ -820,7 +840,7 @@ async function searchDestination(){
   const url='https://api.mapbox.com/search/geocode/v6/forward?q='+encodeURIComponent(q)+'&country=UY&language=es&limit=6'+proximity+'&access_token='+encodeURIComponent(mapboxToken);
   const r=await fetch(url);if(!r.ok)throw new Error('geocoder '+r.status);const j=await r.json();const features=j.features||[];$('destinationResults').innerHTML='';
   if(!features.length){$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados en Uruguay</button>';return}
-  features.forEach(feature=>{const props=feature.properties||{},coords=feature.geometry?.coordinates||[],label=props.full_address||[props.name,props.place_formatted].filter(Boolean).join(', ');if(coords.length<2)return;const b=document.createElement('button');b.type='button';b.textContent=label||'Ubicación seleccionada';b.onclick=()=>{destination={lon:coords[0],lat:coords[1],label:label||q};$('destinationInput').value=destination.label;$('destinationResults').hidden=true;const waze=$('wazeLink');if(waze)waze.href='https://waze.com/ul?ll='+coords[1]+','+coords[0]+'&navigate=yes';calculateRoute()};$('destinationResults').appendChild(b)});
+  features.forEach(feature=>{const props=feature.properties||{},coords=feature.geometry?.coordinates||[],label=props.full_address||[props.name,props.place_formatted].filter(Boolean).join(', ');if(coords.length<2)return;const b=document.createElement('button');b.type='button';b.textContent=label||'Ubicación seleccionada';b.onclick=()=>{destination={lon:coords[0],lat:coords[1],label:label||q};$('destinationInput').value=destination.label;$('destinationResults').hidden=true;closeDestinationModal();const waze=$('wazeLink');if(waze)waze.href='https://waze.com/ul?ll='+coords[1]+','+coords[0]+'&navigate=yes';calculateRoute()};$('destinationResults').appendChild(b)});
   if(!$('destinationResults').children.length)$('destinationResults').innerHTML='<button type="button" disabled>No encontramos resultados en Uruguay</button>';
  }catch(e){$('destinationResults').innerHTML='<button type="button" disabled>Error de búsqueda Mapbox. Revisá el token y la conexión.</button>';console.warn('Mapbox Geocoding:',e)}
 }
@@ -840,6 +860,12 @@ async function calculateRoute(){
   toast('Recorrido calculado');announceTurn('Ruta calculada. '+(routeSteps[0]?maneuverText(routeSteps[0].maneuver):'Comenzá a circular'));
  }catch(e){$('navManeuver').textContent='NO SE PUDO CALCULAR';$('navDistance').textContent='Abrí Waze como alternativa';const waze=$('wazeLink');if(waze&&destination)waze.href='https://waze.com/ul?ll='+destination.lat+','+destination.lon+'&navigate=yes';toast('Mapbox no pudo calcular la ruta. Podés continuar con Waze.');console.warn('Mapbox Directions:',e)}
 }
+function openDestinationModal(){const modal=$('destinationModal');modal.classList.add('open');modal.setAttribute('aria-hidden','false');setTimeout(()=>$('destinationInput').focus(),80)}
+function closeDestinationModal(){const modal=$('destinationModal');modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}
+$('openDestinationSearch').addEventListener('click',openDestinationModal);
+$('closeDestinationSearch').addEventListener('click',closeDestinationModal);
+$('destinationModal').addEventListener('click',e=>{if(e.target===$('destinationModal'))closeDestinationModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('destinationModal').classList.contains('open'))closeDestinationModal()});
 $('searchDestination').addEventListener('click',searchDestination);
 $('destinationInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchDestination()});
 
