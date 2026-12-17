@@ -1477,9 +1477,9 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 
 /* Respaldo visual discreto para navegadores sin Screen Wake Lock */
 .screen-awake-video{
- position:fixed!important;left:0!important;bottom:0!important;
+ position:fixed!important;left:0!important;top:0!important;
  width:2px!important;height:2px!important;max-width:2px!important;max-height:2px!important;
- opacity:.015!important;pointer-events:none!important;z-index:-1!important;
+ opacity:.015!important;pointer-events:none!important;z-index:9999!important;
  object-fit:cover!important;border:0!important;
 }
 /* Ajuste exclusivo de Android: anclar el conjunto del velocímetro al lado izquierdo.
@@ -1561,6 +1561,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  <nav class="bottom"><a class="action" id="wazeLink" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a><a class="action" id="mapsSatellite" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite" target="_blank" rel="noopener" title="Abrir vista satélite de Google Maps"><span class="ico">⌖</span> SATÉLITE</a><a class="action" id="musicLink" href="https://music.youtube.com/" target="_blank" rel="noopener"><span class="ico">♫</span> MÚSICA</a><a class="action" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="ico">▶</span> VIDEO</a><button class="hamburger quick-data" id="quickMenu" aria-label="Datos y configuración">▦ <span>DATOS</span></button></nav>
 </section>
 </div>
+<video id="screenAwakeVideo" class="screen-awake-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"><source src="./Animación.mp4.MP4" type="video/mp4"></video>
 <section id="destinationModal" class="destination-modal" aria-hidden="true"><div class="destination-dialog" role="dialog" aria-modal="true" aria-labelledby="destinationTitle"><header><div><small>NAVEGACIÓN GPS</small><h2 id="destinationTitle">¿A dónde vamos?</h2></div><button id="closeDestinationSearch" type="button" aria-label="Cerrar búsqueda">✕</button></header><div class="nav-search"><input id="destinationInput" type="search" autocomplete="off" placeholder="Escribí una dirección o lugar" aria-label="Destino"><button id="searchDestination" type="button">BUSCAR</button></div><div id="destinationResults" class="destination-results" hidden></div></div></section>
 <section id="toolsScreen" class="tools-screen"><header class="tools-header"><button id="backDashboard">← VOLVER AL TABLERO</button><b>DATOS DEL VEHÍCULO · CONFIGURACIÓN</b></header><div class="tools-content">
 <section class="tools-card driving-card"><h2>Datos de conducción</h2><p>Estadísticas de tu viaje actual.</p><div class="data-tiles">
@@ -2053,6 +2054,7 @@ async function keepXantiaScreenAwake(){
  xantiaWakeLockRequesting=true;
  try{
   const lock=await navigator.wakeLock.request('screen');
+  if(document.visibilityState!=='visible'){await lock.release();return;}
   xantiaWakeLock=lock;
   stopScreenAwakeFallback();
   lock.addEventListener('release',()=>{
