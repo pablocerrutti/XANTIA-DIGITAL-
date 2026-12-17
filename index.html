@@ -1696,7 +1696,7 @@ function speakWelcome(){
  }
 }
 let introFinished=false;const introVideo=$('introVideo'),welcomeAudio=$('welcomeAudio');
-function finishIntro(){if(introFinished)return;introFinished=true;$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');setTimeout(()=>$('dashboard').classList.remove('boot-sequence'),1100);setTimeout(()=>{initNavigationMap();if(navigationMap)navigationMap.resize()},250);if(data.baseKm===null)toast('Podés configurar el kilometraje inicial desde ajustes')}
+function finishIntro(){if(introFinished)return;introFinished=true;keepXantiaScreenAwake();$('intro').classList.remove('active');$('dashboard').classList.add('active','boot-sequence');setTimeout(()=>$('dashboard').classList.remove('boot-sequence'),1100);setTimeout(()=>{initNavigationMap();if(navigationMap)navigationMap.resize()},250);if(data.baseKm===null)toast('Podés configurar el kilometraje inicial desde ajustes')}
 function playIntroVideo(){introVideo.muted=true;introVideo.defaultMuted=true;introVideo.setAttribute('muted','');introVideo.setAttribute('autoplay','');introVideo.setAttribute('playsinline','');introVideo.setAttribute('webkit-playsinline','');introVideo.playsInline=true;introVideo.loop=true;const p=introVideo.play();if(p&&p.catch)p.catch(()=>{$('introHint').textContent='VIDEO NO DISPONIBLE EN ESTE NAVEGADOR';});}
 function enterFullscreen(){/* Se evita solicitar fullscreen y bloqueo de orientación para no disparar avisos del navegador o del sistema. La PWA conserva el diseño a pantalla completa dentro de su ventana. */}
 function launchIntro(){enterFullscreen();playIntroVideo();welcomeAudio.currentTime=0;const audioPlay=welcomeAudio.play();if(audioPlay&&typeof audioPlay.catch==='function')audioPlay.catch(()=>{$('introHint').textContent='INICIANDO SISTEMAS · AUDIO BLOQUEADO POR CHROME';});setTimeout(()=>{if(!introFinished&&welcomeAudio.paused)finishIntro()},15000);}
@@ -2029,11 +2029,15 @@ $('destinationInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchDe
 const screenAwakeVideo=$('screenAwakeVideo');
 let xantiaWakeLock=null,xantiaWakeLockRequesting=false,xantiaWakeRetryTimer=null;
 function startScreenAwakeFallback(){
- if(document.visibilityState!=='visible'||!screenAwakeVideo)return;
+ if(document.visibilityState!=='visible'||!screenAwakeVideo||xantiaWakeLock)return;
  screenAwakeVideo.muted=true;screenAwakeVideo.defaultMuted=true;
- screenAwakeVideo.playsInline=true;screenAwakeVideo.loop=true;
+ screenAwakeVideo.volume=0;screenAwakeVideo.playsInline=true;
+ screenAwakeVideo.setAttribute('muted','');screenAwakeVideo.setAttribute('playsinline','');
+ screenAwakeVideo.loop=true;
  const play=screenAwakeVideo.play();
- if(play&&typeof play.catch==='function')play.catch(()=>{});
+ if(play&&typeof play.catch==='function')play.catch(error=>{
+  console.info('El navegador no permitió iniciar el video silencioso de respaldo:',error);
+ });
 }
 function stopScreenAwakeFallback(){
  if(!screenAwakeVideo)return;
@@ -2042,17 +2046,21 @@ function stopScreenAwakeFallback(){
 function scheduleWakeLockRetry(){
  if(document.visibilityState!=='visible'||!('wakeLock' in navigator))return;
  clearTimeout(xantiaWakeRetryTimer);
- xantiaWakeRetryTimer=setTimeout(keepXantiaScreenAwake,4000);
+ xantiaWakeRetryTimer=setTimeout(()=>keepXantiaScreenAwake(),2500);
 }
 async function keepXantiaScreenAwake(){
  if(document.visibilityState!=='visible')return;
+ if(xantiaWakeLock&&xantiaWakeLock.released===false)return;
+ if(xantiaWakeLock&&xantiaWakeLock.released)xantiaWakeLock=null;
  if(!('wakeLock' in navigator)){
   startScreenAwakeFallback();
   return;
  }
- if(xantiaWakeLock||xantiaWakeLockRequesting)return;
+ if(xantiaWakeLockRequesting)return;
  xantiaWakeLockRequesting=true;
  try{
+  /* Se solicita en cada entrada a primer plano y también tras la interacción
+     inicial, para que Chrome/iOS pueda concederlo con el documento activo. */
   const lock=await navigator.wakeLock.request('screen');
   if(document.visibilityState!=='visible'){await lock.release();return;}
   xantiaWakeLock=lock;
@@ -2089,7 +2097,10 @@ window.addEventListener('resize',keepXantiaScreenAwake);
 /* Intento inicial y reactivación al primer toque/clic del usuario */
 keepXantiaScreenAwake();
 document.addEventListener('pointerdown',keepXantiaScreenAwake,{passive:true});
-document.addEventListener('touchstart',keepXantiaScreenAwake,{passive:true});
+document.addEventListener('touchstart',()=>{keepXantiaScreenAwake();if(!xantiaWakeLock)startScreenAwakeFallback()},{passive:true});
+document.addEventListener('pointerdown',()=>{keepXantiaScreenAwake();if(!xantiaWakeLock)startScreenAwakeFallback()},{passive:true});
+screenAwakeVideo?.addEventListener('pause',()=>{if(document.visibilityState==='visible'&&!xantiaWakeLock)setTimeout(startScreenAwakeFallback,300)});
+screenAwakeVideo?.addEventListener('ended',()=>{if(document.visibilityState==='visible'&&!xantiaWakeLock){screenAwakeVideo.currentTime=0;startScreenAwakeFallback()}});
 
 buildGaugeTicks();updateSpeedGauge(0);renderFuel();
 function haversine(a,b){const R=6371000,p=Math.PI/180,dp=(b.lat-a.lat)*p,dl=(b.lon-a.lon)*p;const x=Math.sin(dp/2)**2+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(dl/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
