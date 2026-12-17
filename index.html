@@ -1630,7 +1630,7 @@ async function syncCloud(force=false){if(syncBusy||!syncConfig.url||!syncConfig.
  const configured=data.fuelLiters!==null&&Number.isFinite(Number(data.fuelLiters));
  if(configured&&(!fr.fuelConfigured||lt>rt)){const saved=await cloudWriteFuel();if(saved.fuelConfigured&&saved.updatedAt){data.fuelUpdatedAt=String(saved.updatedAt);localStorage.setItem(STORE,JSON.stringify(data))}}else lastCloudFuelAt=ra;
  localStorage.setItem(STORE,JSON.stringify(data));renderFuel();updateSyncUI('Odómetro '+fmt(Math.max(lastCloudKm,totalOdometer()),1)+' km · combustible '+(data.fuelLiters===null?'sin configurar':fmt(data.fuelLiters,1)+' L')+' · registros compartidos.','NUBE CONECTADA')
- }catch(error){updateSyncUI('No se pudo sincronizar: '+error.message+'. Se conserva la copia local.','SIN CONEXIÓN')}finally{syncBusy=false;flushPendingTrips()}}
+ }catch(error){updateSyncUI('No se pudo sincronizar: '+error.message+'. Se conserva la copia local.','SIN CONEXIÓN')}finally{syncBusy=false;flushPendingTrips();scheduleCloudSync()}}
 function scheduleCloudSync(){if(!syncConfig.url||!syncConfig.key||syncBusy||syncTimer)return;const odoDirty=totalOdometer()-lastCloudKm>=1;const fuelDirty=Boolean(data.fuelUpdatedAt&&data.fuelUpdatedAt!==lastCloudFuelAt)||(Array.isArray(data.fuelHistory)&&data.fuelHistory.length>0&&!lastCloudFuelAt);if(!odoDirty&&!fuelDirty)return;syncTimer=setTimeout(()=>{syncTimer=null;syncCloud(false)},15000)}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function fmt(n,d=0){return Number(n||0).toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d})}
