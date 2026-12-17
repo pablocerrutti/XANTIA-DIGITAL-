@@ -15,7 +15,14 @@ En el repositorio: Settings → Pages → Deploy from a branch → Branch `main`
 - Velocidad GPS orientativa, filtrada por precisión y saltos anómalos.
 - Odómetro auxiliar local: requiere fijar manualmente el kilometraje inicial. Los datos se guardan en el navegador del dispositivo y no sustituyen al odómetro oficial.
 - Accesos a Waze y YouTube Music abren servicios externos; el navegador no controla esas aplicaciones.
-- La orientación horizontal se recomienda y se optimiza visualmente; el bloqueo real depende del navegador o de una futura APK nativa.
+- La orientación horizontal se recomienda y se optimiza visualmente; Android tiene un ajuste específico de posición del velocímetro y iOS conserva su composición.
+- La app solicita Screen Wake Lock mientras permanece visible y, si el navegador no lo admite o lo rechaza, intenta un respaldo mediante un video local mudo en reproducción continua. Es una estrategia de mejor esfuerzo: iOS/Android pueden suspender una PWA por ahorro de energía, bloqueo del dispositivo o restricciones del navegador.
+
+## Pantalla activa y compatibilidad móvil
+- Servir siempre por HTTPS para habilitar geolocalización y Screen Wake Lock.
+- Para Android, instalar la PWA desde Chrome/Brave y mantenerla en primer plano.
+- En iPhone/iPad, agregar a pantalla de inicio mejora la experiencia de aplicación; Safari puede aplicar restricciones propias de energía y reproducción multimedia.
+- Ninguna webapp puede garantizar que el sistema operativo no suspenda la pantalla en todos los modelos y modos de ahorro de batería.
 
 ## Publicación y comprobaciones
 - El contenido estático se publica desde la raíz del repositorio mediante GitHub Pages.
