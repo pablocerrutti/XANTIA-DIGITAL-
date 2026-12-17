@@ -1474,6 +1474,50 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
  #dashboard .gauge-range strong{font-size:clamp(18px,4.8vw,25px)!important}
 }
 
+
+/* Respaldo visual discreto para navegadores sin Screen Wake Lock */
+.screen-awake-video{
+ position:fixed!important;left:0!important;bottom:0!important;
+ width:2px!important;height:2px!important;max-width:2px!important;max-height:2px!important;
+ opacity:.015!important;pointer-events:none!important;z-index:-1!important;
+ object-fit:cover!important;border:0!important;
+}
+/* Ajuste exclusivo de Android: anclar el conjunto del velocímetro al lado izquierdo.
+   iOS conserva exactamente la composición anterior. */
+@media (orientation:landscape){
+ html.android-device #dashboard .cockpit-readout{
+  inset:0 auto 0 0!important;
+  width:50%!important;max-width:50%!important;height:100%!important;
+  align-items:flex-start!important;justify-content:center!important;
+  padding:0 0 0 clamp(6px,1vw,14px)!important;
+  transform:none!important;top:0!important;
+ }
+ html.android-device #dashboard .speed-gauge{
+  width:min(54vw,80vh,620px)!important;
+  max-width:100%!important;max-height:80vh!important;
+  margin:0!important;transform:none!important;flex:0 1 auto!important;
+ }
+ html.android-device #dashboard .gauge-center{inset:22% 7% 9%!important}
+ html.android-device #dashboard .odo-lcd{
+  width:clamp(145px,18vw,205px)!important;max-width:70%!important;
+ }
+}
+@media (orientation:landscape) and (max-height:520px){
+ html.android-device #dashboard .cockpit-readout{width:50%!important;max-width:50%!important}
+ html.android-device #dashboard .speed-gauge{
+  width:min(54vw,82vh,540px)!important;max-height:82vh!important
+ }
+ html.android-device #dashboard .speed{font-size:clamp(58px,14vh,120px)!important}
+ html.android-device #dashboard .gauge-range strong{font-size:clamp(16px,3vh,23px)!important}
+ html.android-device #dashboard .odo-lcd{width:clamp(125px,17vw,175px)!important;padding:4px 7px!important}
+ html.android-device #dashboard .lcd-row{min-height:clamp(17px,3vh,25px)!important}
+ html.android-device #dashboard .lcd-value{font-size:clamp(13px,2.2vh,18px)!important}
+}
+@media (orientation:landscape) and (max-width:700px){
+ html.android-device #dashboard .cockpit-readout{width:50%!important;max-width:50%!important}
+ html.android-device #dashboard .speed-gauge{width:min(54vw,78vh,440px)!important;max-height:78vh!important}
+}
+
 </style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
@@ -1532,6 +1576,7 @@ html,body,#app{width:100%;height:100%;height:100dvh;min-height:100%;overflow:hid
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+document.documentElement.classList.toggle("android-device",/Android/i.test(navigator.userAgent));
 // En Android, solicitar que YouTube Music se abra en Brave; en otros equipos usar el enlace web normal.
 $('musicLink')?.addEventListener('click',event=>{
  if(/Android/i.test(navigator.userAgent)){
@@ -1976,23 +2021,57 @@ $('destinationInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchDe
 
 
 
-/* Mantener la pantalla encendida mientras XANTIA DIGITAL está visible */
-let xantiaWakeLock=null,xantiaWakeLockRequesting=false;
+/* Mantener la pantalla encendida en Android e iOS.
+   1) Screen Wake Lock cuando el navegador lo admite.
+   2) Video mudo en miniatura como respaldo en Safari/iOS y navegadores sin Wake Lock.
+   El respaldo es best-effort: el sistema operativo siempre puede suspender una PWA. */
+const screenAwakeVideo=$('screenAwakeVideo');
+let xantiaWakeLock=null,xantiaWakeLockRequesting=false,xantiaWakeRetryTimer=null;
+function startScreenAwakeFallback(){
+ if(document.visibilityState!=='visible'||!screenAwakeVideo)return;
+ screenAwakeVideo.muted=true;screenAwakeVideo.defaultMuted=true;
+ screenAwakeVideo.playsInline=true;screenAwakeVideo.loop=true;
+ const play=screenAwakeVideo.play();
+ if(play&&typeof play.catch==='function')play.catch(()=>{});
+}
+function stopScreenAwakeFallback(){
+ if(!screenAwakeVideo)return;
+ try{screenAwakeVideo.pause()}catch(error){}
+}
+function scheduleWakeLockRetry(){
+ if(document.visibilityState!=='visible'||!('wakeLock' in navigator))return;
+ clearTimeout(xantiaWakeRetryTimer);
+ xantiaWakeRetryTimer=setTimeout(keepXantiaScreenAwake,4000);
+}
 async function keepXantiaScreenAwake(){
- if(!('wakeLock' in navigator)||document.visibilityState!=='visible'||xantiaWakeLock||xantiaWakeLockRequesting)return;
+ if(document.visibilityState!=='visible')return;
+ if(!('wakeLock' in navigator)){
+  startScreenAwakeFallback();
+  return;
+ }
+ if(xantiaWakeLock||xantiaWakeLockRequesting)return;
  xantiaWakeLockRequesting=true;
  try{
-  xantiaWakeLock=await navigator.wakeLock.request('screen');
-  xantiaWakeLock.addEventListener('release',()=>{
-   xantiaWakeLock=null;
-   if(document.visibilityState==='visible')setTimeout(keepXantiaScreenAwake,300);
-  });
+  const lock=await navigator.wakeLock.request('screen');
+  xantiaWakeLock=lock;
+  stopScreenAwakeFallback();
+  lock.addEventListener('release',()=>{
+   if(xantiaWakeLock===lock)xantiaWakeLock=null;
+   if(document.visibilityState==='visible'){
+    startScreenAwakeFallback();
+    scheduleWakeLockRetry();
+   }
+  },{once:true});
  }catch(error){
   xantiaWakeLock=null;
-  console.info('La pantalla no pudo mantenerse encendida en este navegador:',error);
+  startScreenAwakeFallback();
+  scheduleWakeLockRetry();
+  console.info('Screen Wake Lock no disponible; se activa el respaldo de video:',error);
  }finally{xantiaWakeLockRequesting=false;}
 }
 async function releaseXantiaScreenWakeLock(){
+ clearTimeout(xantiaWakeRetryTimer);
+ stopScreenAwakeFallback();
  if(!xantiaWakeLock)return;
  const lock=xantiaWakeLock;xantiaWakeLock=null;
  try{await lock.release()}catch(error){console.info('No se pudo liberar Wake Lock:',error)}
@@ -2003,7 +2082,9 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pageshow',keepXantiaScreenAwake);
 window.addEventListener('focus',keepXantiaScreenAwake);
-/* Primer intento inmediato y reintento tras la primera interacción del usuario */
+window.addEventListener('orientationchange',keepXantiaScreenAwake);
+window.addEventListener('resize',keepXantiaScreenAwake);
+/* Intento inicial y reactivación al primer toque/clic del usuario */
 keepXantiaScreenAwake();
 document.addEventListener('pointerdown',keepXantiaScreenAwake,{passive:true});
 document.addEventListener('touchstart',keepXantiaScreenAwake,{passive:true});
