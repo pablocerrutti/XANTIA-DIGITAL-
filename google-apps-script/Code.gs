@@ -44,7 +44,8 @@ function setup() {
   if (config.getLastRow() === 0) config.appendRow(['Clave de configuración', 'Valor', 'Última actualización', 'Dispositivo']);
   let fuel = ss.getSheetByName(FUEL_TAB);
   if (!fuel) fuel = ss.insertSheet(FUEL_TAB);
-  if (fuel.getLastRow() === 0) fuel.appendRow(['Nivel configurado', 'Litros actuales', 'Km ciudad', 'Km ruta', 'Última actualización', 'Dispositivo']);
+  if (fuel.getLastRow() === 0) fuel.appendRow(['Nivel configurado', 'Litros actuales', 'Km ciudad', 'Km ruta', 'Última actualización', 'Dispositivo', 'Km crucero']);
+  else if (!fuel.getRange(1, 7).getValue()) fuel.getRange(1, 7).setValue('Km crucero');
   let fuelHistory = ss.getSheetByName(FUEL_HISTORY_TAB);
   if (!fuelHistory) fuelHistory = ss.insertSheet(FUEL_HISTORY_TAB);
   if (fuelHistory.getLastRow() === 0) fuelHistory.appendRow(['ID del registro', 'Fecha', 'Tipo', 'Litros', 'Nivel anterior', 'Nivel posterior', 'Dispositivo']);
@@ -75,10 +76,10 @@ function doGet(e) {
   }
   if (p.action === 'fuel-read') {
     const fuel = ss.getSheetByName(FUEL_TAB);
-    const row = fuel && fuel.getLastRow() >= 2 ? fuel.getRange(2, 1, 1, 6).getValues()[0] : [false, '', 0, 0, '', ''];
+    const row = fuel && fuel.getLastRow() >= 2 ? fuel.getRange(2, 1, 1, 7).getValues()[0] : [false, '', 0, 0, '', '', 0];
     const history = ss.getSheetByName(FUEL_HISTORY_TAB), records = [];
     if (history && history.getLastRow() > 1) history.getRange(2, 1, history.getLastRow() - 1, 7).getValues().forEach(r => records.push({eventId:String(r[0] || ''), date:r[1] instanceof Date ? r[1].toISOString() : String(r[1] || ''), type:String(r[2] || ''), amount:Number(r[3]) || 0, before:r[4] === '' ? null : Number(r[4]), after:r[5] === '' ? null : Number(r[5]), deviceId:String(r[6] || '')}));
-    return output_({ok:true, fuelConfigured:row[0] === true || String(row[0]).toLowerCase() === 'true', fuelLiters:row[1] === '' ? null : Number(row[1]), fuelCityKm:Number(row[2]) || 0, fuelRoadKm:Number(row[3]) || 0, updatedAt:row[4] instanceof Date ? row[4].toISOString() : String(row[4] || ''), deviceId:String(row[5] || ''), records}, p.callback);
+    return output_({ok:true, fuelConfigured:row[0] === true || String(row[0]).toLowerCase() === 'true', fuelLiters:row[1] === '' ? null : Number(row[1]), fuelCityKm:Number(row[2]) || 0, fuelRoadKm:Number(row[3]) || 0, fuelCruiseKm:Number(row[6]) || 0, updatedAt:row[4] instanceof Date ? row[4].toISOString() : String(row[4] || ''), deviceId:String(row[5] || ''), records}, p.callback);
   }
   if (p.action === 'trip-check') {
     const trips = ss.getSheetByName(TRIPS_TAB);
@@ -131,17 +132,18 @@ function doPost(e) {
 function saveFuel_(p) {
   const configured = String(p.fuelConfigured || '').toLowerCase() === 'true';
   const liters = configured ? Number(p.fuelLiters) : '';
-  const cityKm = Number(p.fuelCityKm), roadKm = Number(p.fuelRoadKm), updatedAt = p.updatedAt ? new Date(p.updatedAt) : new Date();
-  if ((configured && (!Number.isFinite(liters) || liters < 0 || liters > 65)) || !Number.isFinite(cityKm) || cityKm < 0 || cityKm > 10000000 || !Number.isFinite(roadKm) || roadKm < 0 || roadKm > 10000000 || isNaN(updatedAt.getTime())) return ContentService.createTextOutput('INVALID_FUEL');
+  const cityKm = Number(p.fuelCityKm), roadKm = Number(p.fuelRoadKm), cruiseKm = Number(p.fuelCruiseKm) || 0, updatedAt = p.updatedAt ? new Date(p.updatedAt) : new Date();
+  if ((configured && (!Number.isFinite(liters) || liters < 0 || liters > 65)) || !Number.isFinite(cityKm) || cityKm < 0 || cityKm > 10000000 || !Number.isFinite(roadKm) || roadKm < 0 || roadKm > 10000000 || !Number.isFinite(cruiseKm) || cruiseKm < 0 || cruiseKm > roadKm || isNaN(updatedAt.getTime())) return ContentService.createTextOutput('INVALID_FUEL');
   let events = []; try { events = p.events ? JSON.parse(p.events) : []; } catch (error) { return ContentService.createTextOutput('INVALID_FUEL_EVENTS'); }
   if (!Array.isArray(events)) return ContentService.createTextOutput('INVALID_FUEL_EVENTS');
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
     const ss = openSheet_(); let current = ss.getSheetByName(FUEL_TAB);
-    if (!current) { current = ss.insertSheet(FUEL_TAB); current.appendRow(['Nivel configurado', 'Litros actuales', 'Km ciudad', 'Km ruta', 'Última actualización', 'Dispositivo']); }
-    if (current.getLastRow() < 2) current.appendRow([false, '', 0, 0, '', '']);
-    const old = current.getRange(2, 1, 1, 6).getValues()[0], oldTime = old[4] instanceof Date ? old[4].getTime() : (Date.parse(old[4]) || 0);
-    if (updatedAt.getTime() >= oldTime) current.getRange(2, 1, 1, 6).setValues([[configured, configured ? liters : '', cityKm, roadKm, updatedAt, String(p.deviceId || 'unknown').slice(0, 100)]]);
+    if (!current) { current = ss.insertSheet(FUEL_TAB); current.appendRow(['Nivel configurado', 'Litros actuales', 'Km ciudad', 'Km ruta', 'Última actualización', 'Dispositivo', 'Km crucero']); }
+    if (!current.getRange(1, 7).getValue()) current.getRange(1, 7).setValue('Km crucero');
+    if (current.getLastRow() < 2) current.appendRow([false, '', 0, 0, '', '', 0]);
+    const old = current.getRange(2, 1, 1, 7).getValues()[0], oldTime = old[4] instanceof Date ? old[4].getTime() : (Date.parse(old[4]) || 0);
+    if (updatedAt.getTime() >= oldTime) current.getRange(2, 1, 1, 7).setValues([[configured, configured ? liters : '', cityKm, roadKm, updatedAt, String(p.deviceId || 'unknown').slice(0, 100), cruiseKm]]);
     let history = ss.getSheetByName(FUEL_HISTORY_TAB);
     if (!history) { history = ss.insertSheet(FUEL_HISTORY_TAB); history.appendRow(['ID del registro', 'Fecha', 'Tipo', 'Litros', 'Nivel anterior', 'Nivel posterior', 'Dispositivo']); }
     const last = history.getLastRow(), known = new Set(last > 1 ? history.getRange(2, 1, last - 1, 1).getValues().flat().map(String) : []);
