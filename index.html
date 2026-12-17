@@ -2096,9 +2096,8 @@ window.addEventListener('orientationchange',keepXantiaScreenAwake);
 window.addEventListener('resize',keepXantiaScreenAwake);
 /* Intento inicial y reactivación al primer toque/clic del usuario */
 keepXantiaScreenAwake();
-document.addEventListener('pointerdown',keepXantiaScreenAwake,{passive:true});
-document.addEventListener('touchstart',()=>{keepXantiaScreenAwake();if(!xantiaWakeLock)startScreenAwakeFallback()},{passive:true});
 document.addEventListener('pointerdown',()=>{keepXantiaScreenAwake();if(!xantiaWakeLock)startScreenAwakeFallback()},{passive:true});
+document.addEventListener('touchstart',()=>{keepXantiaScreenAwake();if(!xantiaWakeLock)startScreenAwakeFallback()},{passive:true});
 screenAwakeVideo?.addEventListener('pause',()=>{if(document.visibilityState==='visible'&&!xantiaWakeLock)setTimeout(startScreenAwakeFallback,300)});
 screenAwakeVideo?.addEventListener('ended',()=>{if(document.visibilityState==='visible'&&!xantiaWakeLock){screenAwakeVideo.currentTime=0;startScreenAwakeFallback()}});
 
