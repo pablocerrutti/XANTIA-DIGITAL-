@@ -38,7 +38,8 @@ La URL y la clave se guardan en el almacenamiento local de cada dispositivo; no 
 
 ## Sincronización de combustible
 
-- Se comparte el nivel actual del tanque (65 L), los kilómetros estimados en ciudad y ruta y la autonomía calculada.
+- Se comparte el nivel actual del tanque (65 L), los kilómetros estimados en ciudad, carretera y crucero eficiente, y la autonomía calculada.
+- El régimen de crucero eficiente se activa tras mantener entre 110 y 120 km/h durante 30 segundos; estima 11,5 km/L. La distancia de crucero también forma parte de los kilómetros de ruta, pero se calcula por separado para no duplicar distancias en el promedio.
 - Cada cambio manual de nivel y cada recarga queda registrado en `Historial combustible`, con fecha, litros y nivel anterior/posterior.
 - Los consumos estimados por GPS actualizan el nivel compartido. La última actualización válida prevalece para el nivel actual.
 - Los registros se identifican de forma única para evitar duplicados cuando un dispositivo reintenta el envío.
