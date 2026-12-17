@@ -1,4 +1,4 @@
-# Sincronización del odómetro · XANTIA DIGITAL
+# Sincronización de kilometraje y combustible · XANTIA DIGITAL
 
 ## 1. Crear la hoja y generar la clave
 
@@ -7,7 +7,7 @@
 3. Abrí el archivo `Code.gs` de este repositorio y copiá todo su contenido al editor de Apps Script, reemplazando el ejemplo inicial.
 4. Guardá el proyecto.
 5. En el selector de funciones elegí `setup` y presioná **Ejecutar**.
-6. Aceptá los permisos solicitados por Google. La función crea la hoja **XANTIA DIGITAL · Odómetro**, con pestañas `Odometro` e `Historial`.
+6. Aceptá los permisos solicitados por Google. La función crea la hoja **XANTIA DIGITAL · Odómetro**, con pestañas `Odometro`, `Historial`, `Viajes`, `Configuracion`, `Combustible` e `Historial combustible`.
 7. En el registro de ejecución copiá la URL de la hoja y la **CLAVE API**. Guardá esa clave en un lugar privado.
 
 ## 2. Publicar la API
@@ -35,6 +35,14 @@ La URL y la clave se guardan en el almacenamiento local de cada dispositivo; no 
 - Al conectar un equipo nuevo, si la nube tiene más kilómetros que el dispositivo, la copia local se actualiza.
 - Si el dispositivo tiene más kilómetros, los envía a la nube.
 - La aplicación conserva el almacenamiento local cuando no hay Internet.
+
+## Sincronización de combustible
+
+- Se comparte el nivel actual del tanque (65 L), los kilómetros estimados en ciudad y ruta y la autonomía calculada.
+- Cada cambio manual de nivel y cada recarga queda registrado en `Historial combustible`, con fecha, litros y nivel anterior/posterior.
+- Los consumos estimados por GPS actualizan el nivel compartido. La última actualización válida prevalece para el nivel actual.
+- Los registros se identifican de forma única para evitar duplicados cuando un dispositivo reintenta el envío.
+- La sincronización se realiza automáticamente al abrir la app y después de cambios; también se puede forzar con **SINCRONIZAR AHORA**.
 - El envío automático se programa cuando el odómetro local supera el valor sincronizado en al menos 1 km; también podés usar **SINCRONIZAR AHORA**.
 
 ## Importante sobre seguridad y uso
@@ -44,3 +52,8 @@ La clave compartida evita escrituras casuales, pero una aplicación web pública
 El odómetro es auxiliar y estimado por GPS; no sustituye el odómetro oficial del vehículo. El sistema usa el máximo acumulado para proteger el historial, por lo que una corrección legítima hacia abajo requiere modificar la hoja manualmente y revisar los dispositivos antes de volver a sincronizar.
 
 Si cambiás el código de Apps Script después de implementarlo, creá una nueva versión desde **Implementar → Administrar implementaciones → Editar → Nueva versión**.
+
+
+## Actualizar la API para combustible
+
+Si ya tenías una implementación publicada, copiar el nuevo `Code.gs` desde este repositorio al proyecto existente de Apps Script, guardar y luego ir a **Implementar → Administrar implementaciones → Editar → Nueva versión → Implementar**. No ejecutes `setup()` otra vez si la hoja y la clave ya existen: el código nuevo crea las pestañas faltantes automáticamente al recibir la primera sincronización. La URL `/exec` y la clave actual se mantienen.
