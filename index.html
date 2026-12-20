@@ -1645,7 +1645,7 @@ html.android-device #dashboard .cockpit-readout .odo-lcd{width:clamp(125px,18vw,
   </main>
   
  </div>
- <nav class="bottom"><a class="action" id="wazeLink" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a><a class="action" id="mapsSatellite" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite" target="_blank" rel="noopener" title="Abrir vista satélite de Google Maps"><span class="ico">⌖</span> SATÉLITE</a><a class="action" id="musicLink" href="https://music.youtube.com/search?q=rkt+2026+lo+mas+nuevo" target="_blank" rel="noopener"><span class="ico">♫</span> MÚSICA</a><a class="action" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="ico">▶</span> VIDEO</a><button class="hamburger quick-data" id="quickMenu" aria-label="Datos y configuración">▦ <span>DATOS</span></button></nav>
+ <nav class="bottom"><a class="action" id="wazeLink" href="https://www.waze.com/ul" target="_blank" rel="noopener"><span class="ico">➤</span> WAZE</a><a class="action" id="mapsSatellite" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite" target="_blank" rel="noopener" title="Abrir vista satélite de Google Maps"><span class="ico">⌖</span> SATÉLITE</a><a class="action" id="musicLink" href="https://music.youtube.com/" target="_blank" rel="noopener"><span class="ico">♫</span> MÚSICA</a><a class="action" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="ico">▶</span> VIDEO</a><button class="hamburger quick-data" id="quickMenu" aria-label="Datos y configuración">▦ <span>DATOS</span></button></nav>
 </section>
 </div>
 <video id="screenAwakeVideo" class="screen-awake-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"><source src="./Animación.mp4.MP4" type="video/mp4"></video>
@@ -1665,10 +1665,24 @@ html.android-device #dashboard .cockpit-readout .odo-lcd{width:clamp(125px,18vw,
 <script>
 const $=id=>document.getElementById(id);
 document.documentElement.classList.toggle("android-device",/Android/i.test(navigator.userAgent));
-// Música multiplataforma: Android intenta abrir Brave; iOS y otros navegadores usan HTTPS en pestaña nueva.
-const musicSearchUrl="https://music.youtube.com/search?q=rkt+2026+lo+mas+nuevo";
+// Abrir siempre en Brave cuando esté instalado; URL de destino limpia y absoluta.
+const musicDestination="https://music.youtube.com/";
 const musicLink=document.getElementById("musicLink");
-if(musicLink){musicLink.href=/Android/i.test(navigator.userAgent)?"intent://music.youtube.com/search?q=rkt%2B2026%2Blo%2Bmas%2Bnuevo#Intent;scheme=https;package=com.brave.browser;launchFlags=0x10000000;S.browser_fallback_url=https%3A%2F%2Fmusic.youtube.com%2Fsearch%3Fq%3Drkt%2B2026%2Blo%2Bmas%2Bnuevo;end":musicSearchUrl;musicLink.target="_blank";musicLink.rel="noopener";}
+if(musicLink){
+  const encodedForIOS=encodeURIComponent(encodeURIComponent(musicDestination));
+  const encodedFallback=encodeURIComponent(musicDestination);
+  const isAndroid=/Android/i.test(navigator.userAgent);
+  const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(isAndroid){
+    musicLink.href="intent://music.youtube.com/#Intent;scheme=https;package=com.brave.browser;launchFlags=0x10000000;S.browser_fallback_url="+encodedFallback+";end";
+  }else if(isIOS){
+    musicLink.href="brave://open-url?url="+encodedForIOS;
+  }else{
+    musicLink.href="brave://open-url?url="+encodedFallback;
+  }
+  musicLink.target="_blank";
+  musicLink.rel="noopener";
+}
 let voiceConfig={language:'es-UY',rate:.88,pitch:.78,preferredVoiceHints:['male','raul','jorge','david','enrique','diego','carlos'],fallbackLanguages:['es-UY','es-AR','es-ES','es-MX']};
 fetch('./voice/voices.json').then(r=>{if(!r.ok)throw new Error('voice config');return r.json()}).then(config=>{voiceConfig={...voiceConfig,...config}}).catch(()=>{});
 const STORE='xantia-digital-v1';
