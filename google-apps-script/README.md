@@ -36,6 +36,15 @@ La URL y la clave se guardan en el almacenamiento local de cada dispositivo; no 
 - Si el dispositivo tiene más kilómetros, los envía a la nube.
 - La aplicación conserva el almacenamiento local cuando no hay Internet.
 
+## Funcionamiento sin conexión
+
+- La PWA guarda la aplicación y sus recursos principales en el dispositivo para poder abrir el tablero sin Internet después de haberlo cargado al menos una vez.
+- El GPS, el odómetro auxiliar y la estimación de combustible trabajan localmente con las posiciones y velocidades recibidas por el dispositivo; los datos se guardan en el almacenamiento local mientras no hay conexión.
+- La última posición GPS válida también se conserva para recuperar la continuidad entre actualizaciones cercanas.
+- Al recuperar Internet o volver a abrir la aplicación, se intenta sincronizar el kilometraje, el nivel estimado de combustible y los viajes pendientes con Google Sheets.
+- La biblioteca estática de Mapbox GL JS/CSS se almacena en caché cuando puede descargarse. **La cartografía, teselas, búsqueda de direcciones y cálculo de rutas de Mapbox no quedan garantizados sin conexión**; el GPS y los registros del vehículo sí pueden seguir funcionando aunque el mapa no se dibuje.
+- En iOS y Android, el sistema operativo puede suspender una PWA en segundo plano. Para registrar un recorrido, mantener XANTIA DIGITAL abierta y el GPS activo; no se garantiza seguimiento continuo con la pantalla apagada o la aplicación cerrada.
+
 ## Sincronización de combustible
 
 - Se comparte el nivel actual del tanque (65 L), los kilómetros estimados en ciudad, carretera y crucero eficiente, y la autonomía calculada.
