@@ -1605,7 +1605,7 @@ html.android-device #dashboard .cockpit-readout .odo-lcd{width:clamp(125px,18vw,
 @media(orientation:portrait){
  #dashboard .fuel-value-outside{right:59px;min-width:58px;padding:5px 5px;font-size:clamp(15px,4vw,20px)}
 }
-</style>
+\n/* Legibilidad a distancia y zoom de anticipación en carretera · iOS/Android */\n#dashboard .map-heading{font-size:clamp(11px,1.05vw,14px)!important;letter-spacing:.16em!important}\n#dashboard .map-live{font-size:clamp(11px,1vw,13px)!important;letter-spacing:.08em!important}\n#dashboard .map-tap-hint{font-size:clamp(11px,1vw,13px)!important;padding:9px 12px!important}\n#dashboard .nav-guidance{min-height:44px!important;padding:7px 11px!important}\n#dashboard .nav-guidance span{font-size:clamp(12px,1.15vw,15px)!important;letter-spacing:.06em!important}\n#dashboard .nav-guidance strong{font-size:clamp(18px,2.1vw,27px)!important}\n#dashboard .nav-guidance button{font-size:11px!important;padding:6px 9px!important}\n#dashboard .nav-search input{font-size:clamp(12px,1.1vw,15px)!important}\n#dashboard .nav-search button{font-size:11px!important;padding:8px 11px!important}\n#dashboard .mapboxgl-ctrl-attrib{font-size:10px!important}\n@media(orientation:landscape) and (max-height:500px){\n #dashboard .nav-guidance{min-height:38px!important;padding:5px 8px!important}\n #dashboard .nav-guidance span{font-size:11px!important}\n #dashboard .nav-guidance strong{font-size:18px!important}\n #dashboard .map-heading{font-size:11px!important}\n #dashboard .map-live{font-size:10px!important}\n}\n</style>
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.16.0/mapbox-gl.css">
 </head>
 <body>
@@ -1871,6 +1871,8 @@ function initNavigationMap(){
  mapboxgl.accessToken=mapboxToken;
  navigationMap=new mapboxgl.Map({container:'navigationMap',style:'mapbox://styles/mapbox/dark-v11',center:[-56.1645,-34.9011],zoom:12,pitch:map3D?52:0,bearing:0,attributionControl:true,dragRotate:true,touchPitch:true,antialias:true,refreshExpiredTiles:true});
  navigationMap.on('load',()=>{
+  // Aumenta la lectura de nombres de calles y lugares sin cambiar el estilo base.
+  try{navigationMap.getStyle().layers.filter(layer=>layer.type==='symbol'&&layer.layout&&layer.layout['text-field']).forEach(layer=>{const id=String(layer.id||'').toLowerCase();const size=/road|street|place|settlement|locality|poi/.test(id)?15:14;navigationMap.setLayoutProperty(layer.id,'text-size',size);});}catch(error){console.info('No se pudieron ampliar algunas etiquetas del mapa:',error)}
   navigationMap.addSource('xantia-route',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   navigationMap.addSource('xantia-route-options',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   navigationMap.addLayer({id:'xantia-route-options-line',type:'line',source:'xantia-route-options',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['get','color'],'line-width':['get','width'],'line-opacity':['get','opacity']}});
@@ -1935,7 +1937,7 @@ function setMapPosition(lat,lon,heading){
   const speed=Math.max(0,Math.min(120,lastGpsSpeedKmh));
   // En ciudad: zoom más cerrado, cámara más baja y perspectiva profunda tipo Waze.
   // En carretera: se abre gradualmente para anticipar curvas y maniobras.
-  const zoom=mapRoadMode?Math.max(15.9,17.15-speed*.0105):Math.max(17.8,19.1-speed*.008);
+  const zoom=mapRoadMode?Math.max(16.25,17.65-speed*.0105):Math.max(17.8,19.1-speed*.008);
   const pitch=map3D?(mapRoadMode?Math.max(48,60-speed*.10):Math.max(68,76-speed*.08)):0;
   const verticalOffset=Math.round(mapHeight*(mapRoadMode?.18:.27));
   const cameraChanged=Math.abs(zoom-mapCameraLastZoom)>=.08||Math.abs(pitch-mapCameraLastPitch)>=2.5;
