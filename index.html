@@ -1930,14 +1930,17 @@ function setMapPosition(lat,lon,heading){
  if(vehicleMarker){vehicleMarker.setLngLat([lon,lat]);vehicleMarker.setRotation(0);}
  if(mapFollow){
   const mapWidth=navigationMap.getContainer().clientWidth||0;
+  const mapHeight=navigationMap.getContainer().clientHeight||0;
   const horizontalOffset=Math.round(mapWidth*.24);
   const speed=Math.max(0,Math.min(120,lastGpsSpeedKmh));
-  // Cámara dinámica estilo navegación: más cerca en ciudad, se abre progresivamente al ganar velocidad/ruta.
-  const zoom=mapRoadMode?Math.max(15.9,17.15-speed*.0105):Math.max(16.7,18.35-speed*.012);
-  const pitch=map3D?(mapRoadMode?Math.max(48,60-speed*.10):Math.max(58,70-speed*.12)):0;
-  const now=Date.now(),cameraChanged=Math.abs(zoom-mapCameraLastZoom)>=.08||Math.abs(pitch-mapCameraLastPitch)>=2.5;
-  const cameraOptions={center:[lon,lat],offset:[horizontalOffset,Math.round((navigationMap.getContainer().clientHeight||0)*.18)],zoom,pitch,bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:cameraChanged?1000:500,easing:t=>t*(2-t)};
-  if(cameraChanged){mapCameraLastZoom=zoom;mapCameraLastPitch=pitch;mapCameraLastAt=now;}
+  // En ciudad: zoom más cerrado, cámara más baja y perspectiva profunda tipo Waze.
+  // En carretera: se abre gradualmente para anticipar curvas y maniobras.
+  const zoom=mapRoadMode?Math.max(15.9,17.15-speed*.0105):Math.max(17.8,19.1-speed*.008);
+  const pitch=map3D?(mapRoadMode?Math.max(48,60-speed*.10):Math.max(68,76-speed*.08)):0;
+  const verticalOffset=Math.round(mapHeight*(mapRoadMode?.18:.27));
+  const cameraChanged=Math.abs(zoom-mapCameraLastZoom)>=.08||Math.abs(pitch-mapCameraLastPitch)>=2.5;
+  const cameraOptions={center:[lon,lat],offset:[horizontalOffset,verticalOffset],zoom,pitch,bearing:Number.isFinite(heading)&&heading>=0?heading:navigationMap.getBearing(),duration:cameraChanged?1000:500,easing:t=>t*(2-t)};
+  if(cameraChanged){mapCameraLastZoom=zoom;mapCameraLastPitch=pitch;mapCameraLastAt=Date.now();}
   navigationMap.easeTo(cameraOptions);
  }
 }
