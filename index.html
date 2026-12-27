@@ -1733,7 +1733,9 @@ function scheduleCloudSync(){if(!syncConfig.url||!syncConfig.key||syncBusy||sync
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function fmt(n,d=0){return Number(n||0).toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function renderOdo(){$('odo').innerHTML=fmt((Number(data.baseKm)||0)+(Number(data.addedKm)||0),1)+' <span class="unit">km</span>'}
-function fuelEconomyKmPerLiter(){const city=Math.max(0,Number(data.fuelCityKm)||0),road=Math.max(0,Number(data.fuelRoadKm)||0),cruise=Math.min(road,Math.max(0,Number(data.fuelCruiseKm)||0)),distance=city+road,used=city/8+(road-cruise)/12+cruise/11.5;return distance>0&&used>0?distance/used:(fuelCruiseMode?11.5:fuelRoadMode?12:8)}
+function fuelConsumptionForSpeed(kmh=lastGpsSpeedKmh){const speed=Math.max(0,Number(kmh)||0);if(speed>=110&&speed<=120)return 12;if(speed>=50)return 11.5;return 8}
+function fuelDrivingMode(kmh=lastGpsSpeedKmh){const speed=Math.max(0,Number(kmh)||0);if(speed>=110&&speed<=120)return 'CRUCERO · 12 km/L';if(speed>=50)return 'CARRETERA · 11,5 km/L';return 'CIUDAD · 8 km/L'}
+function fuelEconomyKmPerLiter(){return fuelConsumptionForSpeed(lastGpsSpeedKmh)}
 function renderFuel(){
  const configured=Number.isFinite(Number(data.fuelLiters))&&data.fuelLiters!==null,liters=configured?Math.max(0,Math.min(65,Number(data.fuelLiters))):null,reserve=configured&&liters<=8;
  const host=$('fuelSegments');if(host){host.innerHTML='';for(let i=0;i<10;i++){const segment=document.createElement('span');segment.className='fuel-segment';const threshold=(i+1)*6.5;if(configured&&liters>(i*6.5))segment.classList.add(reserve?'reserve':'filled');host.appendChild(segment)}}
@@ -1741,20 +1743,20 @@ function renderFuel(){
  const icon=$('fuelIcon');if(icon)icon.style.color=reserve?'#ffd34e':'#83efa7';
  if($('fuelLevel'))$('fuelLevel').textContent=configured?fmt(liters,1)+' L':'-- L';if($('fuelLevelDisplay'))$('fuelLevelDisplay').textContent=configured?fmt(liters,1)+' L':'-- L';
  if($('fuelReserveLabel'))$('fuelReserveLabel').textContent=!configured?'CONFIGURAR':reserve?'RESERVA':'NORMAL';
- const range=configured?Math.floor(liters*fuelEconomyKmPerLiter()):null;
+ const economy=fuelEconomyKmPerLiter(),range=configured?Math.floor(liters*economy):null;
  if($('fuelRange'))$('fuelRange').textContent=configured?fmt(range)+' km':'-- km';if($('gaugeRange'))$('gaugeRange').textContent=configured?fmt(range)+' km':'-- km';
- if($('fuelSettingsStatus'))$('fuelSettingsStatus').textContent=configured?'Nivel estimado: '+fmt(liters,1)+' L · autonomía aproximada: '+fmt(range)+' km'+(reserve?' · EN RESERVA':''):'Nivel de combustible sin configurar.';
+ if($('fuelSettingsStatus'))$('fuelSettingsStatus').textContent=configured?'Nivel estimado: '+fmt(liters,1)+' L · '+fuelDrivingMode()+' · autonomía a esta velocidad: '+fmt(range)+' km'+(reserve?' · EN RESERVA':''):'Nivel de combustible sin configurar.';
 }
 function updateFuel(kmh,acceptedDist,timestamp){
- if(kmh>50){if(fuelRoadSince===null)fuelRoadSince=timestamp;if(timestamp-fuelRoadSince>=30000)fuelRoadMode=true}
- else if(kmh<45){fuelRoadSince=null;fuelRoadMode=false}
- if(kmh>=110&&kmh<=120){if(fuelCruiseSince===null)fuelCruiseSince=timestamp;if(timestamp-fuelCruiseSince>=30000)fuelCruiseMode=true}
- else{fuelCruiseSince=null;fuelCruiseMode=false}
+ const speed=Math.max(0,Number(kmh)||0),isCruise=speed>=110&&speed<=120,isRoad=speed>=50;
+ fuelRoadMode=isRoad;fuelCruiseMode=isCruise;
+ fuelRoadSince=isRoad?timestamp:null;fuelCruiseSince=isCruise?timestamp:null;
  if(acceptedDist>0&&Number.isFinite(Number(data.fuelLiters))&&data.fuelLiters!==null){
   const km=acceptedDist/1000;
-  if(fuelCruiseMode){data.fuelRoadKm=(Number(data.fuelRoadKm)||0)+km;data.fuelCruiseKm=(Number(data.fuelCruiseKm)||0)+km;data.fuelLiters=Math.max(0,Number(data.fuelLiters)-km/11.5)}
-  else if(fuelRoadMode){data.fuelRoadKm=(Number(data.fuelRoadKm)||0)+km;data.fuelLiters=Math.max(0,Number(data.fuelLiters)-km/12)}
-  else{data.fuelCityKm=(Number(data.fuelCityKm)||0)+km;data.fuelLiters=Math.max(0,Number(data.fuelLiters)-km/8)}
+  if(isRoad){data.fuelRoadKm=(Number(data.fuelRoadKm)||0)+km;if(isCruise)data.fuelCruiseKm=(Number(data.fuelCruiseKm)||0)+km}
+  else data.fuelCityKm=(Number(data.fuelCityKm)||0)+km;
+  const kmPerLiter=isCruise?12:isRoad?11.5:8;
+  data.fuelLiters=Math.max(0,Number(data.fuelLiters)-km/kmPerLiter);
   data.fuelUpdatedAt=new Date().toISOString();save();
  }
  renderFuel();
